@@ -1,0 +1,45 @@
+{
+  "schema_version": "bio-pathway/compartments-1.0",
+  "description": "亚细胞区室分层布局：自上而下的泳道顺序代表通路层级（胞外->膜->胞内->核内）。实体放到哪个泳道须来自材料，无法判定放 unknown 并标不确定性。区分：受体跨膜画在 membrane 泳道且跨膜表示，不画进胞内。",
+  "lane_order": ["extracellular", "membrane", "cytoplasm", "nucleus", "other", "unknown"],
+  "lanes": {
+    "extracellular": {
+      "label_zh": "细胞外",
+      "label_en": "Extracellular",
+      "hint_words": ["胞外", "细胞外", "配体", "分泌", "extracellular", "ligand", "outside the cell"]
+    },
+    "membrane": {
+      "label_zh": "细胞膜",
+      "label_en": "Membrane",
+      "hint_words": ["膜上", "跨膜", "受体", "膜受体", "membrane", "transmembrane", "receptor"],
+      "transmembrane": true
+    },
+    "cytoplasm": {
+      "label_zh": "细胞质",
+      "label_en": "Cytoplasm",
+      "hint_words": ["胞质", "细胞质", "胞内", "细胞质基质", "cytoplasm", "cytosol", "cytoplasmic"]
+    },
+    "nucleus": {
+      "label_zh": "细胞核",
+      "label_en": "Nucleus",
+      "hint_words": ["核内", "细胞核", "核中", "nucleus", "nuclear"]
+    },
+    "other": {
+      "label_zh": "其他区室",
+      "label_en": "Other",
+      "hint_words": ["线粒体", "内质网", "高尔基体", "溶酶体", "mitochondria", "er ", "golgi", "lysosome"],
+      "note": "具体细胞器在此泳道，label 由实体自带 compartment_label 指定"
+    },
+    "unknown": {
+      "label_zh": "区室未标注",
+      "label_en": "Unassigned",
+      "hint_words": []
+    }
+  },
+  "rules": [
+    "跨膜受体必须落在 membrane 泳道并标 transmembrane=true，不得画入 cytoplasm。",
+    "转录因子/核内事件落在 nucleus 泳道；其入核过程用 translocation 边表示，不把胞内形式直接画成核内。",
+    "上下游方向由泳道层级 + 材料方向词共同决定；同泳道内按材料出现顺序或拓扑顺序排列。",
+    "反馈环用 feedback=true 标记，布局走背面弧线，避免与主路径重叠误读。"
+  ]
+}
