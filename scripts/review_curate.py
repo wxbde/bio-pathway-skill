@@ -140,13 +140,21 @@ def make_sheet(mech: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _remap_relation_fields(rel: Dict[str, Any], imap: Dict[str, Any]) -> None:
-    """relation 改变时同步重算端点语义，避免"改了关系没改箭头"的假定稿。"""
+def _remap_relation_fields(rel: Dict[str, Any], imap: Dict[str, Any],
+                           keep_confidence: bool = False) -> None:
+    """relation 改变时重算端点语义与证据强度，避免"改了关系没改箭头/线宽"的不自洽。
+
+    marker/line_style/color_key 一律按新 relation 重算；confidence 也按新 relation 的
+    default_confidence 重算（线宽编码证据强度，必须同步），除非人工在 overrides 里显式
+    指定了 confidence（keep_confidence=True）。
+    """
     cfg = imap.get("relations", {}).get(rel.get("relation", ""), {})
     if cfg:
         rel["marker"] = cfg.get("marker", rel.get("marker", "none"))
         rel["line_style"] = cfg.get("line_style", rel.get("line_style", "solid"))
         rel["color_key"] = cfg.get("color_key", rel.get("relation", "unknown"))
+        if not keep_confidence and cfg.get("default_confidence"):
+            rel["confidence"] = cfg["default_confidence"]
 
 
 def apply_sheet(mech: Dict[str, Any], sheet: Dict[str, Any]) -> Dict[str, Any]:
@@ -213,8 +221,8 @@ def apply_sheet(mech: Dict[str, Any], sheet: Dict[str, Any]) -> Dict[str, Any]:
                                     "from": r.get(k), "to": v,
                                     "reason": rv.get("reason", ""), "evidence": rv.get("evidence", "")})
                     r[k] = v
-            if "relation" in ov:  # 关系变了必须重算端点，防止箭头与语义脱节
-                _remap_relation_fields(r, imap)
+            if "relation" in ov:  # 关系变了必须重算端点/线宽，防止箭头与语义脱节
+                _remap_relation_fields(r, imap, keep_confidence="confidence" in ov)
             stats["relations_corrected"] += 1
             if not (rv.get("reason") or "").strip():
                 new_uncertainties.append("关系 %s 被 correct 但未写依据，请人工确认" % rid)
