@@ -69,6 +69,9 @@ def _edge_attrs(e: Dict[str, Any], sha: str) -> str:
         'data-confidence="%s"' % _esc(e.get("confidence", "")),
         'data-feedback="%s"' % _esc(e.get("feedback", False)),
         'data-color-key="%s"' % _esc(e.get("color_key", "")),
+        'data-line-width-key="%s"' % _esc("feedback" if e.get("feedback") else
+                                            "high" if e.get("confidence") == "high" else
+                                            "low" if e.get("confidence") == "low" else "base"),
         'data-source-ref="%s"' % _esc(e.get("source_ref", "")),
         'data-evidence="%s"' % _esc(e.get("evidence", "")[:200]),
         'data-source-sha256="%s"' % _esc(sha),
@@ -138,10 +141,10 @@ def render(spec: Dict[str, Any]) -> str:
         for x, y in pts[1:]:
             d += " L%s,%s" % (x, y)
         col = colors.get(e.get("color_key", ""), "#9AA0A6")
-        width = lw.get("high_confidence" if e.get("confidence") == "high" else
-                       "low_confidence" if e.get("confidence") == "low" else "base", 2.0)
-        if e.get("feedback"):
-            width = lw.get("feedback", 1.4)
+        width_key = ("feedback" if e.get("feedback") else
+                     "high_confidence" if e.get("confidence") == "high" else
+                     "low_confidence" if e.get("confidence") == "low" else "base")
+        width = lw.get(width_key, 2.0)
         dash = ' stroke-dasharray="6,4"' if e.get("line_style") == "dashed" else (
             ' stroke-dasharray="2,3"' if e.get("line_style") == "dotted" or e.get("direction") == "unknown" else "")
         marker = "m_%s" % e.get("marker", "none")
@@ -198,34 +201,79 @@ def render(spec: Dict[str, Any]) -> str:
                          (x + 10, y + h + 2, x + w - 10, y + h + 2, stroke, _esc(n["id"])))
     parts.append('</g>')
 
-    # 图例层：颜色块 + 端点样式，与图面共用色表
+    # 图例层：关系颜色 + 端点样式 + 线宽(证据强度) + 数据编码，全部与图面同源。
+    # 图例分块逐行下移，所有 <text> 的 y 必须 < 画布高度（C10 会真校验）。
     parts.append('<g id="layer_legend">')
-    lx, ly = 40, H - 150
+    lx = 40
+    ly = H - 210  # 预留 210px 容纳四类图例，避免画到画布外
     parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" font-weight="bold" fill="%s">图例</text>' %
-                 (lx, ly - 6, _esc(font), fs, fg))
+                 (lx, ly, _esc(font), fs, fg))
     cols = int(style.get("legend", {}).get("columns", 3))
     items = spec.get("legend", [])
+    cy = ly + 18
     for i, it in enumerate(items):
         row, col = divmod(i, cols)
         ix = lx + col * 260
-        iy = ly + 14 + row * 22
-        parts.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="2.6" marker-end="url(#m_%s)"/>' %
-                     (ix, iy, ix + 26, iy, _esc(it["color"]), _esc(it.get("marker", "none"))))
+        iy = cy + row * 20
+        parts.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="2.6" marker-end="url(#m_%s)" data-legend-color-key="%s" data-legend-marker="%s"/>' %
+                     (ix, iy, ix + 26, iy, _esc(it["color"]), _esc(it.get("marker", "none")),
+                      _esc(it["color_key"]), _esc(it.get("marker", "none"))))
         parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="%s">%s</text>' %
                      (ix + 32, iy + 4, _esc(font), fs - 2, fg, _esc(it["label"])))
+    cy = cy + ((len(items) + cols - 1) // cols if items else 0) * 20 + 10
+
+    # 端点样式图例：把 spec.marker_legend 真正画出来（题面"箭头类型与端点样式可区分"）
+    # 只列图面实际用到的 marker，附 data-legend-marker 供 C15 比对。
+    used_markers = {e.get("marker", "none") for e in spec.get("edges", [])}
+    ml = [m for m in spec.get("marker_legend", []) if m.get("marker") in used_markers]
+    if ml:
+        parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#374151">端点：</text>' %
+                     (lx, cy, _esc(font), fs - 3))
+        mcol = 0
+        for m in ml:
+            mx = lx + 58 + mcol * 210
+            parts.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="1.8" marker-end="url(#m_%s)" data-legend-marker="%s"/>' %
+                         (mx, cy - 4, mx + 24, cy - 4, fg, _esc(m["marker"]), _esc(m["marker"])))
+            parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="%s">%s</text>' %
+                         (mx + 28, cy, _esc(font), fs - 4, fg, _esc(m.get("label", m["marker"]))))
+            mcol += 1
+        cy += 20
+
+    # 线宽图例：线宽编码证据强度（题面方向4"线宽→置信度，图例/图面/数据一致"）
+    # 与 render 的边宽逻辑同源：feedback > high > low > base。
+    lw_cfg = style.get("line_width", {})
+    has_fb = any(e.get("feedback") for e in spec.get("edges", []))
+    parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#374151">线宽：</text>' %
+                 (lx, cy, _esc(font), fs - 3))
+    wcol = 0
+    witems = [("high", "高置信", lw_cfg.get("high_confidence", 2.6)),
+              ("low", "低置信", lw_cfg.get("low_confidence", 1.2)),
+              ("base", "默认", lw_cfg.get("base", 2.0))]
+    if has_fb:
+        witems.append(("feedback", "反馈环", lw_cfg.get("feedback", 1.4)))
+    for code, label, w in witems:
+        wx = lx + 58 + wcol * 160
+        parts.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" data-legend-line-width="%s"/>' %
+                     (wx, cy - 4, wx + 26, cy - 4, fg, w, code))
+        parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="%s">%s</text>' %
+                     (wx + 30, cy, _esc(font), fs - 4, fg, label))
+        wcol += 1
+    cy += 20
+
     # 不确定关系项
-    extra_y = ly + 14 + ((len(items) + cols - 1) // cols) * 22 + 4
     parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#6B7280">虚线/灰=关系或方向待确认（见 uncertainties）</text>' %
-                 (lx, extra_y, _esc(font), fs - 3))
+                 (lx, cy, _esc(font), fs - 3))
+    cy += 18
+
     # 数据编码图例：视觉通道 -> 数据字段 + 值域（与图面 encoded_* 同源）
     de_legend = spec.get("data_encoding", [])
-    for j, enc in enumerate(de_legend):
-        ey = extra_y + 18 + j * 20
+    for enc in de_legend:
         rng = enc.get("range", [])
         label = "%s：%s [%s–%s]" % (enc.get("label", enc.get("channel", "")),
                                     enc.get("field", ""), rng[0] if rng else "", rng[1] if len(rng) > 1 else "")
         parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#374151" data-data-encoding="%s">%s</text>' %
-                     (lx, ey, _esc(font), fs - 3, _esc(enc.get("channel", "")), _esc(label)))
+                     (lx, cy, _esc(font), fs - 3, _esc(enc.get("channel", "")), _esc(label)))
+        cy += 18
     parts.append('</g>')
 
     parts.append('</svg>')
