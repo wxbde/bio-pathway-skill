@@ -9,7 +9,7 @@ Python 3.13.14；Pillow / numpy / PyMuPDF / lxml 可用；无 matplotlib / cairo
 - 输入：`mechanism.json`（12 实体 / 11 关系 / 4 泳道；含 EGF–EGFR 结合、RAS–RAF–MEK–ERK 磷酸化级联、ERK 入核、ELK1→FOS 表达、PTEN⊣AKT 负反馈、MEK 抑制剂药物干预）。
 - 命令：`run_pipeline.py --mechanism mechanism.json --out-dir run_demo --case-id minimal-demo-01`
 - 结果：`status=completed`，流水线 2.6s。
-- 校验：`validation overall=pass`，**14/14 项通过**（C1 结构、C2 节点溯源、C2 边溯源、C3 端点语义、C4 图例一致、C5 命名规范、C6 区室跨膜、C7 不确定性、C8 导出、C9 可编辑、C10 数据编码、C11 命名歧义、C12 数据矛盾、C13 可读性）。
+- 校验：`validation overall=pass`，**19/19 项通过**（C1 结构、C2 节点溯源、C2 边溯源、C3 端点语义、C4 图例一致、C5 命名规范、C6 区室跨膜、C7 不确定性、C8 导出、C9 可编辑、C10 数据编码、C11 命名歧义、C12 数据矛盾、C13 可读性、C14 线宽-证据强度一致、C15 端点样式图例、C16 反馈环走向、C17 字体可替换、C18 图结构完整）。
 - 导出：`figure.svg`(约 20KB，可编辑矢量)、`render/figure.png`(2360×1520, 300dpi)、`figure.pdf`(300dpi)，色空间 sRGB、CJK 字体可用。
 - 目视检查：主链 EGF→EGFR→GRB2→SOS→RAS→RAF→MEK→ERK→ELK1→FOS 从左到右清晰；跨膜受体 EGFR 在膜泳道带跨膜标记；ERK→ELK1 转位跨室正确；关系词标签在图面空白区可读；PTEN⊣AKT 反馈弧不压主路径；图例完整。迭代中修复了"每泳道独立排布导致跨室连线错位/标签压节点"的布局问题，改为全局列布局 + 边界锚点 + 标签移位。
 
@@ -49,9 +49,21 @@ Python 3.13.14；Pillow / numpy / PyMuPDF / lxml 可用；无 matplotlib / cairo
 - C13：把两个节点坐标改成完全重合 → C13 fail，报"节点框重叠 IFNG∩IFNGR=100%"。
 - 三项证明异常处理从文字声明升级为可执行真检查，非空转。
 
+## 测试 10：图例-图面-数据自洽真检查（v1.3.0 新增，五项反例）
+- C14：把某边 SVG stroke-width 从配置值改成 5.5 → C14 fail，报"stroke-width≠配置"。
+- C15：把图例 tbar 端点的 `data-legend-marker` 改成 none → C15 fail，报"图面端点缺 tbar 图例"。
+- C16：造 feedback=true 的边但 path 为直线(2段) → C16 fail，报"反馈环非弧线/未按反馈线宽绘制"。
+- C17：把字体栈改为单一 `WeirdFont` → C17 fail，报"字体非可替换栈"。
+- C18：把 spec+SVG 的某边 target 同步改成 GHOST（SVG 与 spec 仍一致）→ C2 pass 但 C18 独立 fail，报"target=GHOST不存在"。
+- 五项证明方向2/3/4/5"图例与编码自洽、字体可替换、反馈环走向、每条边可回溯"均为可执行真检查。
+
+## 测试 11：手段状语抽取修复与复核线宽同步（v1.3.0 新增）
+- 关系判定 12/12：其中"PTEN 通过去磷酸化 PIP3 抑制 AKT 的活化"由误判 phosphorylation 修正为 inhibition；同时不误伤"通过实验验证""神经细胞已活化""蛋白经核转位"。
+- 复核同步：`review_curate apply` 把 recruitment(low) 改 activation，confidence 自动由 low 重算为 medium、marker→arrow、color_key→activation；显式给 `confidence=high` 时保留 high。
+
 ## 测试 9：命名归一与效率量化（v1.2.0 新增）
 - 同义名：文本"ERBB1 与 HER1 是 EGFR 旧名，FRAP1 又称 mTOR" → 归一为 3 实体（EGFR/alias ERBB1、MTOR/alias FRAP1、TP53），拒绝把 p53 蛋白并入 TP53 基因。
 - 效率：`baseline_compare.py` 输出人工操作估计减少约 29 项、流水线真实耗时 3.31s、复核改动 3 条（诚实标注为估计值非平台工时）。
 
 ## 结论
-Skill 在最小样例上端到端可用：可编辑源 + 300dpi PNG/PDF + 14/14 真校验 + 数值编码溯源 + **LLM 复核定稿通道** + 证据映射 + 编辑/回退 + Harbor 契约 + 增益/效率对照 + 稳定性 + 三类异常真检查均验证通过。规则抽取为候选、需 Agent 复核、平台案例未本地实测的边界已在 SKILL.md 与 SCORE_ALIGNMENT.md 明确。
+Skill 在最小样例上端到端可用：可编辑源 + 300dpi PNG/PDF + 19/19 真校验 + 数值编码溯源 + **LLM 复核定稿通道** + 证据映射 + 编辑/回退 + Harbor 契约 + 增益/效率对照 + 稳定性 + 三类异常真检查均验证通过。规则抽取为候选、需 Agent 复核、平台案例未本地实测的边界已在 SKILL.md 与 SCORE_ALIGNMENT.md 明确。
