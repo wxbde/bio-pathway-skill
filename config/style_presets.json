@@ -1,0 +1,52 @@
+{
+  "schema_version": "bio-pathway/style-1.0",
+  "description": "配色与端点样式预设。图例颜色由此表生成，图元颜色按 relation 的 color_key 取用，保证图例-图面-数据三者一致（校验脚本会逐边核对）。",
+  "figure_width": 1180,
+  "figure_height": 760,
+  "font_family": "Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif",
+  "font_size": 15,
+  "background": "#FFFFFF",
+  "foreground": "#1A1A1A",
+  "lane_alt_bg": "#F7F9FB",
+  "lane_border": "#D5DCE3",
+  "node": {
+    "gene": {"shape": "ellipse", "italic": true, "fill": "#EAF2FB", "stroke": "#2E6F9E"},
+    "protein": {"shape": "ellipse", "italic": false, "fill": "#FDEDEA", "stroke": "#C6533F"},
+    "complex": {"shape": "rounded_rect", "italic": false, "fill": "#EFE9F7", "stroke": "#7B5EA7"},
+    "cell_type": {"shape": "rect", "italic": false, "fill": "#E9F5EC", "stroke": "#3F8F57"},
+    "compartment": {"shape": "rect", "italic": false, "fill": "#F1F1F1", "stroke": "#777777"},
+    "small_molecule": {"shape": "diamond", "italic": false, "fill": "#FFF6DA", "stroke": "#B8901F"}
+  },
+  "edge_colors": {
+    "activation": "#2E6F9E",
+    "inhibition": "#C0392B",
+    "binding": "#6B7280",
+    "modification": "#8E44AD",
+    "recruitment": "#D07A19",
+    "translocation": "#168A80",
+    "expression": "#2E6F9E",
+    "unknown": "#9AA0A6"
+  },
+  "line_width": {
+    "base": 2.0,
+    "high_confidence": 2.6,
+    "low_confidence": 1.2,
+    "feedback": 1.4
+  },
+  "marker_size": 9,
+  "legend": {
+    "enabled": true,
+    "columns": 3,
+    "title_zh": "图例"
+  },
+  "legend_map": {
+    "activation": "激活/促进",
+    "inhibition": "抑制",
+    "binding": "结合",
+    "modification": "修饰（磷酸化/泛素化）",
+    "recruitment": "募集",
+    "translocation": "转位",
+    "expression": "表达调控",
+    "unknown": "关系待确认"
+  }
+}
