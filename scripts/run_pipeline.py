@@ -34,7 +34,7 @@ from common import (  # noqa: E402
 )
 
 SCRIPTS = Path(__file__).resolve().parent
-PIPELINE_VERSION = "1.2.0"
+PIPELINE_VERSION = "1.3.0"
 
 
 def _py(script: str, args: List[str]) -> subprocess.CompletedProcess:
@@ -97,6 +97,7 @@ def main(argv=None) -> int:
     ap.add_argument("--review-sheet", help="已填写 decision 的复核工作表；应用 LLM/Agent 科学判断定稿 mechanism")
     ap.add_argument("--skip-export", action="store_true")
     ap.add_argument("--skip-edit", action="store_true")
+    ap.add_argument("--skip-compare", action="store_true", help="跳过使用增益客观对照（默认运行）")
     args = ap.parse_args(argv)
 
     out = ensure_dir(args.out_dir)
@@ -192,6 +193,16 @@ def main(argv=None) -> int:
     write_json(out / "evidence_map.json", build_evidence(spec, mech, out))
     log.stage("evidence_map")
 
+    # 使用增益客观对照：naive 基线 vs Skill 产物（同一 mechanism）。
+    # 失败不阻断主交付（增益证据为加分项，不可反向导致 partial）。
+    if not args.skip_compare:
+        cmp = _py("baseline_compare.py", ["--mechanism", str(mech_path),
+                                          "--skill-out", str(out),
+                                          "--out", str(out / "compare_report.json")])
+        if cmp.returncode != 0:
+            log.warn("baseline_compare 返回非零：%s" % (cmp.stderr or "")[-200:])
+        log.stage("baseline_compare")
+
     # 版本记录
     log.finish()
     version_log = {
@@ -204,7 +215,7 @@ def main(argv=None) -> int:
         "script_sha256": {p.name: sha256_file(p) for p in SCRIPTS.glob("*.py")},
         "config_sha256": {p.name: sha256_file(p) for p in (SCRIPTS.parent / "config").glob("*.json")},
         "steps": ["extract/load", "build_diagram", "edit(optional)", "render_svg",
-                  "render_preview", "validate", "evidence_map"],
+                  "render_preview", "validate", "evidence_map", "baseline_compare(optional)"],
         "elapsed_s": round(time.time() - t0, 2),
         "finished_at": utc_now(),
     }
