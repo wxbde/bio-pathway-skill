@@ -1,27 +1,29 @@
 {
   "pipeline_version": "1.1.0",
-  "case_id": "reg-min",
+  "case_id": "f-min",
   "source": "examples/minimal_example/material.md",
   "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
-  "spec_sha256": "4c3cf136ca3f797d159330ae56c9f0bd999323a982120e3b9b2f1191719061b6",
+  "spec_sha256": "4e075df24efa30249079edd6cb64b25438ac8f08ecfc1f56a94bd0e71f8d1aef",
   "svg_sha256": "f82ae240c2eced0092acc0daab9f483957a4b29f1702c15d3b6f11708ddbd02b",
   "script_sha256": {
-    "baseline_compare.py": "a2b8f9c59f55e8537e4b7339e73a2febd4f9512470251978344651adad2397ac",
+    "baseline_compare.py": "6856bd8c47fab2ede6cfaa261ac333104b8902e27c44977cb9778e2e6a9a6d9f",
     "build_diagram.py": "bdb81860e18467259585c336a32607c8d83037105b27f65442e865ee9205f3d1",
     "common.py": "9121eddead8659d201f39e299c7f0a656da7fd24ff4298aa9fea90a9748a5a81",
     "edit_diagram.py": "a84af913d3a32e1b367515324680d6d8706ed9fe6c416a985c4e4bdcb2c87aa0",
-    "extract_mechanism.py": "e2d88cb16e57aa98ac9243a95f2157b9d02304db4a354ee5a139d173815ccccd",
-    "harbor_run.py": "e77a9626875e0d5c17e2384a420805c0d5c12b6a9f578af50a12a142786d1046",
+    "extract_mechanism.py": "e154e2c3874eee9d4b4463c0c19a1c31db55ce86395983c161d3d86ebe19666a",
+    "harbor_run.py": "3eeb507abcf92892781a8c12bf9df1f7b1965521215a236cba07eba72a056d40",
     "render_preview.py": "39eb3136a4000ce56a15e20612f3fc34e647790904d40be61dd5f6a5ebade12c",
     "render_svg.py": "c74280fd17a1cd8c1ba23b30b8719c8cb22bff9bc878efc8edb6d9237baf2b7f",
-    "run_pipeline.py": "cdec38def66554d86815d19b8cc2ab6f3547d669901f7b66e4241a20227c7346",
+    "review_curate.py": "0cd70a26917d0860d755d1970db4bba7346c2f6b403a4e9c9beb377dd1d87ce1",
+    "run_pipeline.py": "90ec5184730155385a843e6c32d5cfcb90ed0963c1d5813c46bdeeca5c0d8080",
     "stability_test.py": "003555a67dcfa9d96d594130fe64794c4c9b0e05d32fbea7e656b836526b91b3",
-    "validate_diagram.py": "fca068b2e6b56fb6e82f35c0da54d169c30764d7560b3ca88f43464a1f5f0cf7"
+    "validate_diagram.py": "87ca020dd6ae20cc2d5eef0a532c235f155930a9489feaa084f531182bab7f37"
   },
   "config_sha256": {
     "compartments.json": "e7fc05d0d4a56d50a7abaecb69433b23d77d6273695df0a6d93aea82b1cd69df",
     "interaction_map.json": "6b0d1eeb7080cbb9df7430db48ed1293c6a73b8d5bf8908b349441053f5a2ef5",
-    "style_presets.json": "b8f258e861aa5f69f36285eb864b95a17a61e42b9cb7553a8004715b412d827e"
+    "style_presets.json": "b8f258e861aa5f69f36285eb864b95a17a61e42b9cb7553a8004715b412d827e",
+    "synonyms.json": "cec8507e221d71ae4abb8e406610de757c8fb8157639031cc0b315ded4f1a86f"
   },
   "steps": [
     "extract/load",
@@ -32,6 +34,6 @@
     "validate",
     "evidence_map"
   ],
-  "elapsed_s": 2.61,
-  "finished_at": "2026-12-12T16:21:17+08:00"
+  "elapsed_s": 2.64,
+  "finished_at": "2026-12-12T16:46:49+08:00"
 }

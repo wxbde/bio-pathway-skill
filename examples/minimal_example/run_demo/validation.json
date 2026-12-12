@@ -1,6 +1,6 @@
 {
   "schema_version": "bio-pathway/validation-1.0",
-  "validated_at": "2026-12-12T16:21:17+08:00",
+  "validated_at": "2026-12-12T16:46:49+08:00",
   "checks": [
     {
       "check": "C1_structure",
@@ -56,11 +56,26 @@
       "check": "C10_data_encoding",
       "status": "pass",
       "detail": "编码通道=0 节点=0 图例/图面/数据一致且数值均有来源"
+    },
+    {
+      "check": "C11_name_ambiguity",
+      "status": "pass",
+      "detail": "无同名基因/蛋白混用（12 个主名唯一）"
+    },
+    {
+      "check": "C12_data_consistency",
+      "status": "pass",
+      "detail": "数值与来源句自洽，无上/下调方向矛盾"
+    },
+    {
+      "check": "C13_readability",
+      "status": "pass",
+      "detail": "节点框无重叠，元素数=12 在可读范围"
     }
   ],
   "summary": {
-    "total": 11,
-    "passed": 11,
+    "total": 14,
+    "passed": 14,
     "failed": 0
   },
   "overall": "pass"

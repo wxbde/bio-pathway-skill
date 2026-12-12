@@ -158,6 +158,15 @@ def _extract_params(case: Dict[str, Any], case_file: Path) -> Dict[str, Any]:
                     if p.exists() and p.suffix.lower() == ".json":
                         out["mechanism"] = str(p)
                         break
+        for key in ("review_sheet", "review", "curation_sheet"):
+            val = block.get(key)
+            if isinstance(val, str):
+                for p in _candidate_bases(val, case_file):
+                    if p.exists():
+                        out[key] = str(p)
+                        break
+            elif isinstance(val, (dict, list)):
+                out[key] = val
         for key in ("instructions", "edit_instructions", "edits"):
             val = block.get(key)
             if isinstance(val, str):
@@ -235,7 +244,8 @@ def _fill_contract(contract: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
 
 
 def _copy_artifacts(work_dir: Path, out_dir: Path) -> List[str]:
-    names = ("mechanism.json", "diagram_spec.json", "diagram_spec_edited.json", "figure.svg",
+    names = ("mechanism.json", "curation_log.json", "review_sheet.json",
+             "diagram_spec.json", "diagram_spec_edited.json", "figure.svg",
              "figure.pdf", "export_report.json", "validation.json", "evidence_map.json",
              "verification.json", "version_log.json", "run.log", "edit_report.json",
              "revision_diff.json")
@@ -315,6 +325,26 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     if args.title or params.get("title"):
         cmd += ["--title", str(args.title or params.get("title"))]
 
+    # 复核定稿工作表（LLM/Agent 科学判断写回通道）
+    review_sheet = args.review_sheet
+    if not review_sheet:
+        for k in ("review_sheet", "review", "curation_sheet"):
+            val = params.get(k)
+            if isinstance(val, str):
+                for p in _candidate_bases(val, case_file):
+                    if p.exists():
+                        review_sheet = str(p)
+                        break
+            elif isinstance(val, (dict, list)):
+                f = work_dir / "_case_review_sheet.json"
+                write_json(f, val)
+                review_sheet = str(f)
+                break
+    if review_sheet:
+        cmd += ["--review-sheet", str(Path(review_sheet).resolve())]
+        sources.append({"kind": "review_sheet", "path": str(Path(review_sheet).resolve()),
+                        "sha256": sha256_file(review_sheet)})
+
     instr = args.instructions
     if not instr:
         for k in ("instructions", "edit_instructions", "edits"):
@@ -351,6 +381,10 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         for c in failed:
             result["uncertainty"].append("校验未过 %s: %s" % (c.get("check"), c.get("detail", "")[:160]))
 
+    if (out_dir / "curation_log.json").exists():
+        cl = read_json(out_dir / "curation_log.json", {}) or {}
+        result["curation"] = {"changes": len(cl.get("changes", [])), "stats": cl.get("stats", {})}
+        result["change_records"].append("curation_log.json（规则候选→LLM定稿逐条差异）")
     for name, desc in (
         ("evidence_map.json", "图元->实体/关系->材料证据映射（含来源哈希）"),
         ("validation.json", "图例一致性/端点语义/命名规范/可编辑性真校验"),
@@ -385,6 +419,7 @@ def main(argv=None) -> int:
     ap.add_argument("--case-id")
     ap.add_argument("--title")
     ap.add_argument("--instructions", help="手动指定编辑指令 JSON")
+    ap.add_argument("--review-sheet", help="手动指定已填写的复核工作表（LLM 定稿通道）")
     args = ap.parse_args(argv)
     res = run(args)
     return 0 if res["status"] == "completed" else 1

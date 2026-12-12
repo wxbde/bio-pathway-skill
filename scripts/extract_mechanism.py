@@ -104,6 +104,39 @@ def _load_compartments() -> Dict[str, Any]:
     return read_json(SKILL_ROOT / "config" / "compartments.json", {})
 
 
+def _load_synonyms() -> Dict[str, Any]:
+    return read_json(SKILL_ROOT / "config" / "synonyms.json", {})
+
+
+def normalize_synonym(ent: Dict[str, Any], syn: Dict[str, Any]) -> None:
+    """归一旧名/别名到 canonical，保留原写法到 synonyms。
+
+    ERBB1/HER1→EGFR、FRAP1→MTOR 等是权威旧名，应归一以免画成多个节点。
+    kind 由全大写猜测而来并不可靠，故归一时**采信别名表标注的 kind**（更权威），
+    但把"原猜测 kind"写进 `alias_kind_hint`，供复核工作表提示 Agent 确认基因/蛋白。
+    这样既不漏归一，也不把判断藏起来。
+    """
+    label = ent.get("label", "")
+    for rule in syn.get("rules", []):
+        canonical = rule.get("canonical", "")
+        aliases = rule.get("aliases", [])
+        if label == canonical:
+            for a in aliases:
+                if a not in ent.get("synonyms", []):
+                    ent.setdefault("synonyms", []).append(a)
+            return
+        if label in aliases:
+            if label not in ent.get("synonyms", []):
+                ent.setdefault("synonyms", []).append(label)
+            ent["alias_kind_hint"] = {"alias": label, "guessed_kind": ent.get("kind", "")}
+            ent["label"] = canonical
+            ent["display_name"] = canonical
+            ent["id"] = re.sub(r"[^A-Za-z0-9\u4e00-\u9fff]+", "_", canonical).strip("_")
+            if rule.get("kind"):
+                ent["kind"] = rule["kind"]  # 采信权威标注
+            return
+
+
 def classify_relation(sentence: str, imap: Dict[str, Any]) -> Dict[str, Any]:
     """按 interaction_map 判定关系。优先 phrases，再 keywords。
 
@@ -232,6 +265,7 @@ def deduplicate_entities(entities: List[Dict[str, Any]]) -> List[Dict[str, Any]]
 def extract(text: str, source_path: Optional[str] = None) -> Dict[str, Any]:
     imap = _load_map()
     comp = _load_compartments()
+    syn = _load_synonyms()
     sentences = [s for s in split_sentences(text) if s.strip()]
     entities_all: List[Dict[str, Any]] = []
     relations: List[Dict[str, Any]] = []
@@ -240,6 +274,7 @@ def extract(text: str, source_path: Optional[str] = None) -> Dict[str, Any]:
     for sidx, sent in enumerate(sentences, 1):
         ents = _extract_latin_entities(sent)
         for e in ents:
+            normalize_synonym(e, syn)
             e["source_ref"] = "S%02d: %s" % (sidx, sent[:180])
             lane, tm, _ = _infer_compartment(sent, e, comp)
             e["compartment"] = lane

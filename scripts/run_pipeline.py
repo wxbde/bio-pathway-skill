@@ -34,7 +34,7 @@ from common import (  # noqa: E402
 )
 
 SCRIPTS = Path(__file__).resolve().parent
-PIPELINE_VERSION = "1.1.0"
+PIPELINE_VERSION = "1.2.0"
 
 
 def _py(script: str, args: List[str]) -> subprocess.CompletedProcess:
@@ -94,6 +94,7 @@ def main(argv=None) -> int:
     ap.add_argument("--case-id", default="")
     ap.add_argument("--title", help="覆盖图标题")
     ap.add_argument("--instructions", help="编辑指令 JSON（list）")
+    ap.add_argument("--review-sheet", help="已填写 decision 的复核工作表；应用 LLM/Agent 科学判断定稿 mechanism")
     ap.add_argument("--skip-export", action="store_true")
     ap.add_argument("--skip-edit", action="store_true")
     args = ap.parse_args(argv)
@@ -121,6 +122,16 @@ def main(argv=None) -> int:
         _check(proc, "extract_mechanism", log)
         mech = read_json(mech_path, {}) or {}
         log.stage("extract_mechanism")
+
+    # 复核定稿：把 LLM/Agent 的科学判断写回 mechanism（候选 -> 复核 -> 定稿通道）
+    if args.review_sheet:
+        cur = _py("review_curate.py", ["apply", "--mechanism", str(mech_path),
+                                       "--sheet", args.review_sheet,
+                                       "--out", str(mech_path),
+                                       "--log", str(out / "curation_log.json")])
+        _check(cur, "review_curate.apply", log)
+        mech = read_json(mech_path, {}) or {}
+        log.stage("review_curate_apply")
 
     if args.case_id:
         mech["case_id"] = args.case_id

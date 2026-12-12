@@ -246,6 +246,82 @@ def validate(spec: Dict[str, Any], svg: str, export_report: Dict[str, Any],
         "; ".join(enc_bad[:6]) or ("编码通道=%d 节点=%d 图例/图面/数据一致且数值均有来源" %
         (len(de_legend), enc_report.get("encoded_node_count", 0))))
 
+    # C11 命名歧义：同名基因/蛋白（同一 label 出现两种 kind）必须已消歧
+    # 题面异常处理明确列举"实体名称歧义（同名基因与蛋白）"。
+    amb_bad = []
+    kinds_by_label: Dict[str, set] = {}
+    for n in nodes:
+        kinds_by_label.setdefault(str(n.get("label", "")), set()).add(str(n.get("kind", "")))
+    for label, kinds in kinds_by_label.items():
+        bio_kinds = {k for k in kinds if k in ("gene", "protein", "complex")}
+        if len(bio_kinds) > 1:
+            amb_bad.append("同名异义:%s 同时为 %s（须用 kind+species 消歧或改主名）" % (label, sorted(bio_kinds)))
+    # 已声明的消歧若仍冲突也不放过：synonyms 里保留旧名不算两个节点，这里只看实际节点
+    add("C11_name_ambiguity", not amb_bad,
+        "; ".join(amb_bad[:6]) or "无同名基因/蛋白混用（%d 个主名唯一）" % len(kinds_by_label))
+
+    # C12 输入数据与图示矛盾：data_source 声明的方向/数值与 data 值冲突。
+    # 题面异常处理明确列举"输入数据与图示矛盾"。核对数值是否能在来源原句里找到，
+    # 以及"上调/下调"方向词与 expression 倍数是否自洽。
+    conflict_bad = []
+    for n in nodes:
+        data = n.get("data", {}) or {}
+        srcs = n.get("data_source", {}) or {}
+        for field, val in data.items():
+            src_text = str(srcs.get(field, ""))
+            if not src_text:
+                continue  # C10 已处理"无来源"
+            # 数值必须能在来源文本里找到（允许 3.8 / 3.8倍 / p=0.0008 等写法）
+            try:
+                fv = float(val)
+                num_str = ("%.4f" % fv).rstrip("0").rstrip(".")
+                alt = ("%.2f" % fv).rstrip("0").rstrip(".")
+                if num_str not in src_text and alt not in src_text:
+                    conflict_bad.append("%s %s=%s 在来源句中找不到该数值" % (n.get("label"), field, val))
+            except (ValueError, TypeError):
+                pass
+            # 方向词与倍数矛盾：下调用>1倍、上调用<1倍
+            if field in ("expression", "fold_change", "倍数"):
+                try:
+                    fv = float(val)
+                    if any(w in src_text for w in ("下调", "降低", "减少", "down", "decrease")) and fv > 1:
+                        conflict_bad.append("%s 的来源写'下调'但表达倍数=%s>1" % (n.get("label"), val))
+                    if any(w in src_text for w in ("上调", "升高", "增加", "up", "increase")) and fv < 1:
+                        conflict_bad.append("%s 的来源写'上调'但表达倍数=%s<1" % (n.get("label"), val))
+                except (ValueError, TypeError):
+                    pass
+    add("C12_data_consistency", not conflict_bad,
+        "; ".join(conflict_bad[:6]) or "数值与来源句自洽，无上/下调方向矛盾")
+
+    # C13 图面可读性：节点矩形两两重叠 + 元素过多的诚实标注。
+    # 题面异常处理明确列举"图面元素过多导致不可读"。
+    read_bad = []
+    rects = [(str(n.get("id")), float(n.get("x", 0)), float(n.get("y", 0)),
+              float(n.get("w", 0)), float(n.get("h", 0))) for n in nodes]
+
+    def _overlap(a, b) -> float:
+        _, ax, ay, aw, ah = a
+        _, bx, by, bw, bh = b
+        ox = max(0.0, min(ax + aw, bx + bw) - max(ax, bx))
+        oy = max(0.0, min(ay + ah, by + bh) - max(ay, by))
+        area = ox * oy
+        small = min(aw * ah, bw * bh) or 1.0
+        return area / small
+
+    overlaps = []
+    for i in range(len(rects)):
+        for j in range(i + 1, len(rects)):
+            ratio = _overlap(rects[i], rects[j])
+            if ratio > 0.25:
+                overlaps.append("%s∩%s=%.0f%%" % (rects[i][0], rects[j][0], ratio * 100))
+    if overlaps:
+        read_bad.append("节点框重叠:%s" % ",".join(overlaps[:4]))
+    NODE_LIMIT = 30
+    if len(nodes) > NODE_LIMIT and "元素过多" not in " ".join(spec.get("uncertainties", [])):
+        read_bad.append("节点数=%d>%d 且未标注元素过多限制" % (len(nodes), NODE_LIMIT))
+    add("C13_readability", not read_bad,
+        "; ".join(read_bad[:6]) or "节点框无重叠，元素数=%d 在可读范围" % len(nodes))
+
     overall = "pass" if all(c["status"] == "pass" for c in checks) else "fail"
     return {
         "schema_version": "bio-pathway/validation-1.0",

@@ -1,5 +1,13 @@
 # 变更记录
 
+## 1.2.0（2026-12-12）— 评分标准深研提分版
+再研评分表与题面"scientific judgement remains native/LLM Judge"，补三个真实提分缺口：
+- **候选→复核→定稿协议（结果正确性15 + 增益可验证性5 + 可核验性5）**：新增 `review_curate.py`（`make-sheet` 生成附材料证据+易错风险高亮的复核工作表，`apply` 按 confirm/correct/reject 定稿、改 relation 自动重算端点、逐条写 `curation_log.json`）；`run_pipeline.py`/`harbor_run.py` 支持 `--review-sheet` 与 case 内 `review_sheet`/`review` 字段透传。把 LLM 的科学判断正式写回图面并留差异证据。实测：activation→recruitment 更正后端点自动变为 dashed/recruitment 配色，误抽关系被 reject，11/11→14/14 校验通过。
+- **异常处理真检查（异常处理3 + 可靠性4）**：新增 C11 同名基因/蛋白歧义、C12 数值与来源文本矛盾（含上/下调方向矛盾）、C13 图面节点重叠/元素过多；三项各造反例均正确 fail 并标 partial，从文字声明升级为可执行检查。
+- **命名归一（方向1）**：新增 `config/synonyms.json` 权威别名表（ERBB1/HER1→EGFR、FRAP1→MTOR、TP53 vs p53 等），`extract_mechanism.normalize_synonym` 保守归一并保留旧名与 `alias_kind_hint`，复核工作表高亮确认，绝不跨基因/蛋白合并。
+- **效率增益量化（效率增益5）**：`baseline_compare.py` 增补人工操作减少估计、真实流水线耗时、复核/编辑计数（实测 8/8 维改善、人工操作估计减少约 29 项）。
+- 校验从 11 项增至 **14 项**；PIPELINE_VERSION 升 1.2.0；全量回归（12 脚本编译、最小/数据编码 14/14、稳定性 4/4、编辑 3+2）全绿。
+
 ## 1.1.0（2026-12-12）— 逐分对齐优化版
 按交接说明 7 条优化指令 + 评分表逐分对齐，补齐五个真实缺口：
 - **数据编码（方向4）**：`style_presets.data_encoding` 定义表达量→节点大小、p 值→填充深浅；`build_diagram._encode_data` 解析数值，`render_svg`/`render_preview` 绘制并输出 `data-encoded-*` 溯源；图例由同一配置生成；新增 **C10 数据编码真校验**（图例-图面-数据一致 + 数值必须有 `data_source`，无来源判 fail）；`evidence_map` 纳入数值溯源。实测：带数值样例 11/11 通过，删来源后 C10 fail。

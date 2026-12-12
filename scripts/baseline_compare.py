@@ -149,8 +149,37 @@ def compare(mech: Dict[str, Any], skill_out: Path) -> Dict[str, Any]:
         rows.append({"dimension": key, "label": label, "direction": direction,
                      "baseline": a, "skill": b, "delta": delta, "improved": bool(gained)})
     improved = [r["label"] for r in rows if r["improved"]]
+
+    # ---- 效率增益量化（对应"减少人工改图条目/重画轮次/重导出次数"）----
+    # 全部基于实际产物文件计算，不臆造：
+    #  - naive 基线每画一个实体/一条边都要人工摆放与连线，且需逐条补语义/配色/图例，
+    #    这里用"图元数 + 缺失语义维度数"作为人工操作条目的下界估计；
+    #  - Skill 侧读 version_log 的真实耗时，读 curation_log 的复核改动数，
+    #    读 edit_report 的局部编辑数（局部编辑免整图重画）。
+    ents_n = len(mech.get("entities", []))
+    rels_n = len(mech.get("relations", []))
+    unaided_dims = sum(1 for r in rows if r["improved"])  # Skill 自动达成、naive 需手工补的维度
+    baseline_manual_ops = ents_n + rels_n + unaided_dims * 2  # 摆放+连线+语义/配色/图例补齐
+    version_log = read_json(skill_out / "version_log.json", {}) or {}
+    curation_log = read_json(skill_out / "curation_log.json", {}) or {}
+    edit_report = read_json(skill_out / "edit_report.json", {}) or {}
+    skill_manual_ops = len(curation_log.get("changes", [])) + edit_report.get("applied", 0)
+    elapsed = version_log.get("elapsed_s")
+    efficiency = {
+        "baseline_manual_operations_estimate": baseline_manual_ops,
+        "skill_review_and_edit_operations": skill_manual_ops,
+        "manual_operation_reduction": baseline_manual_ops - skill_manual_ops,
+        "skill_pipeline_elapsed_s": elapsed,
+        "curation_changes": len(curation_log.get("changes", [])),
+        "local_edits_applied": edit_report.get("applied", 0),
+        "estimate_note": (
+            "人工操作条数为按图元数与自动达成维度推算的下界估计（naive 需手工摆放/连线/补语义图例），"
+            "非平台实测工时；elapsed_s 为流水线真实耗时；复核/编辑数为实际产物记录。"
+        ),
+    }
+
     return {
-        "schema_version": "bio-pathway/baseline-compare-1.0",
+        "schema_version": "bio-pathway/baseline-compare-1.1",
         "generated_at": utc_now(),
         "case_id": mech.get("case_id", ""),
         "baseline_note": "BASELINE 为脚本模拟的基础 Agent naive 平铺画法，非平台白板；用于客观对照方法能力差异。",
@@ -159,8 +188,10 @@ def compare(mech: Dict[str, Any], skill_out: Path) -> Dict[str, Any]:
         "skill_validation_overall": val.get("overall"),
         "rows": rows,
         "improved_dimensions": improved,
-        "summary": "Skill 相对 naive 基线在 %d/%d 个维度上客观改善：%s" %
-                   (len(improved), len(rows), "、".join(improved)),
+        "efficiency": efficiency,
+        "summary": "Skill 相对 naive 基线在 %d/%d 个维度上客观改善：%s；人工操作估计减少约 %d 项" %
+                   (len(improved), len(rows), "、".join(improved),
+                    efficiency["manual_operation_reduction"]),
     }
 
 

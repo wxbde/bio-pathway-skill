@@ -1,7 +1,7 @@
 {
   "schema_version": "bio-pathway/diagram-1.0",
-  "built_at": "2026-12-12T16:21:15+08:00",
-  "case_id": "reg-min",
+  "built_at": "2026-12-12T16:46:47+08:00",
+  "case_id": "f-min",
   "title": "示例：EGF–MAPK 信号通路（教学示意）",
   "source": "examples/minimal_example/material.md",
   "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",

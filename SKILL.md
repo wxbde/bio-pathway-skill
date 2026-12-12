@@ -72,11 +72,33 @@ description: 依据生物机制材料生成可编辑、可溯源、图例自洽�
 3. 读 `validation.json`：overall 必须 pass；若有 fail，按 check 明细回到 mechanism 修正，**不改脚本兜底**。
 4. 交付：`figure.svg`（可编辑源）、`render/figure.png`、`figure.pdf`、`evidence_map.json`、`validation.json`、`version_log.json`。
 
-### 从原始材料起步（候选抽取）
+### 从原始材料起步（候选 → 复核 → 定稿，强制协议）
+
+**题面明确：scientific judgement remains native/LLM Judge——科学判断必须由你（Agent/LLM）做出，
+规则抽取只是候选。** 绝不能把 `extract_mechanism` 的输出直接送进绘图（它会把"促进 RAS 由 GDP→GTP"
+误判成 binding、把"PTEN 去磷酸化 PIP3 抑制 AKT"误判成 phosphorylation）。用三步闭环：
+
 ```bash
-python scripts/extract_mechanism.py --material material.md --out mechanism.json
-# 必须逐条复核 entities/relations/uncertainties 后再跑 run_pipeline
+# 1) 候选抽取
+python scripts/extract_mechanism.py --material material.md --out candidate.json
+
+# 2) 生成复核工作表（每条附材料证据原句 + 自动高亮的 risk_flags 易错点）
+python scripts/review_curate.py make-sheet --mechanism candidate.json --out review_sheet.json
+
+# 3) 你逐条判定 decision 并填写 review_sheet.json：
+#    confirm=候选正确 / correct=用 overrides 覆盖字段并写 reason（依材料原句）/ reject=删除并写 reason
+#    带 risk_flags 的条目（关系未定、方向未定、binding 却含"促进"、activation 却含"磷酸化"、
+#    旧名归一、同名基因/蛋白等）必须重点核对。
+
+# 4) 应用定稿：改 relation 会自动重算端点 marker/线型/配色；差异逐条写入 curation_log.json
+python scripts/run_pipeline.py --mechanism candidate.json --review-sheet review_sheet.json \
+  --out-dir /app/output --case-id <id>
 ```
+
+`curation_log.json` 记录每条"规则候选 → LLM 定稿"的 from/to/reason/evidence，是**增益可验证性**
+与**结果可核验性**的直接证据；`harbor_run.py` 会探测 case 内的 `review_sheet`/`review` 字段并透传，
+也可 `python scripts/harbor_run.py --case-json ... --review-sheet review_sheet.json --out-dir ...`。
+若平台 case 直接给出可信的 mechanism（entities/relations），可跳过抽取/复核，直接 `--mechanism`。
 
 ### 编辑已有图
 ```bash
@@ -113,7 +135,9 @@ python scripts/harbor_run.py --case-json /input/case.json --out-dir /app/output
 ## 自测与校验
 
 `examples/minimal_example/` 有完整可跑样例（材料 + 机制 + 编辑指令 + 运行产物 + 自测记录）。
-校验 11 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性、**数据编码一致（图例-图面-数据同源且数值有来源）**。任一项 fail 则 overall=fail，产物标 partial。
+校验 14 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性、数据编码一致（图例-图面-数据同源且数值有来源）、**同名基因/蛋白歧义（C11）、数值与来源矛盾（C12）、图面重叠/元素过多（C13）**。任一项 fail 则 overall=fail，产物标 partial。后三项把题面"异常处理"中的名称歧义、数据矛盾、元素过多从文字声明升级为可执行真检查。
+
+**同义名/旧名归一**：`config/synonyms.json` 提供权威别名表（ERBB1/HER1→EGFR、FRAP1→MTOR、TP53 基因 vs p53 蛋白等）。抽取时保守归一（旧名存入 `synonyms`、保留 `alias_kind_hint`），复核工作表会高亮提示确认基因/蛋白书写；绝不把同名基因与蛋白合并成节点（C11 会拦截）。
 
 ### 数值数据编码（可选，命中"图例与数据编码"得分点）
 若材料给出表达量/显著性等数值，写入实体的 `data`，并为**每个数值**写 `data_source`（材料原句）：
