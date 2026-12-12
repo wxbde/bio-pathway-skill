@@ -1,0 +1,35 @@
+{
+  "pipeline_version": "1.0.0",
+  "case_id": "minimal-demo-01",
+  "source": "examples/minimal_example/material.md",
+  "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+  "spec_sha256": "7c16582dc7137a11f607fd6720929cfbbe3cdc84529715405e2547ca69566a46",
+  "svg_sha256": "6ba983c6c07032122c2cb3db133e72ab18a042b3eeaa2d9d77f36755d301117f",
+  "script_sha256": {
+    "build_diagram.py": "f98dd44ff3a33dc39416fb28b5f4a6ac22a83b9aaabe150378f037602d59e127",
+    "common.py": "9121eddead8659d201f39e299c7f0a656da7fd24ff4298aa9fea90a9748a5a81",
+    "edit_diagram.py": "a84af913d3a32e1b367515324680d6d8706ed9fe6c416a985c4e4bdcb2c87aa0",
+    "extract_mechanism.py": "1ddf3883ced21f270ce007bd3a06de9ee80f9b114d06f290200ed10398c3d752",
+    "harbor_run.py": "1bd7289df03802cc0f1909485bdbcd022242e9802b2a9bce9b098af1d6b310e2",
+    "render_preview.py": "b090577c15ccb6457097ed83cd97b1002f7e57f383536776802af592e54c017e",
+    "render_svg.py": "cf60c0ec362f675eb9a03536294dd10c6d0ac2c0a8b1dcf39358ed6812ff42a4",
+    "run_pipeline.py": "2869d5f5134de3aba464cc91276070bdbd0d71aa1f9ae2ccfee228f39e2cc094",
+    "validate_diagram.py": "68714fb1ff19193958a82146cef2c124ec6ee14bb89438344874eac22a6a258d"
+  },
+  "config_sha256": {
+    "compartments.json": "e7fc05d0d4a56d50a7abaecb69433b23d77d6273695df0a6d93aea82b1cd69df",
+    "interaction_map.json": "6b0d1eeb7080cbb9df7430db48ed1293c6a73b8d5bf8908b349441053f5a2ef5",
+    "style_presets.json": "a0bfcda10d69ac1b07e3f7616c37cb8d970cb68e0aca69dd5ec62e128edb18ca"
+  },
+  "steps": [
+    "extract/load",
+    "build_diagram",
+    "edit(optional)",
+    "render_svg",
+    "render_preview",
+    "validate",
+    "evidence_map"
+  ],
+  "elapsed_s": 2.61,
+  "finished_at": "2026-12-12T15:57:11+08:00"
+}
