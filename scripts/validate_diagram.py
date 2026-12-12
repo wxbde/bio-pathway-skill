@@ -17,7 +17,15 @@
      uncertainties 非空时 SVG 中含"待确认"提示；
   C8 导出件：PNG/PDF/SVG 均存在且 PNG 分辨率>=300dpi（读 export_report）；
   C9 可编辑性：SVG 不含 <image> 位图、不含 path 转曲的文字（文字用 <text>），
-     节点数/边数与 spec 一致。
+     节点数/边数与 spec 一致；
+  C14 线宽-证据强度一致：每条边的 stroke-width 与 confidence/feedback 编码一致，
+     图例声明的线宽项覆盖图面实际使用的宽度键（图例↔图面↔配置三者自洽）；
+  C15 端点样式图例：图面实际用到的 marker 在图例中都有对应端点样式说明；
+  C16 反馈环走向：feedback=true 的边用弧线路径（≥3 段）且按反馈线宽绘制，与声明一致；
+  C17 字体可替换：SVG <text> 用 font-family 字体栈（含通用回退族 sans-serif 等），
+     未把文字转成 path/位图，换环境可替换字体；
+  C18 图结构完整：节点/边 ID 唯一，每条边的 source/target 指向存在的节点，
+     无未声明的自环（防止"悬空边/重复ID 画错却通过"，即使 SVG 与 spec 同时被改）。
 
 输出 validation.json（逐项 pass/fail + 明细）与 verification.json（overall）。
 """
@@ -321,6 +329,111 @@ def validate(spec: Dict[str, Any], svg: str, export_report: Dict[str, Any],
         read_bad.append("节点数=%d>%d 且未标注元素过多限制" % (len(nodes), NODE_LIMIT))
     add("C13_readability", not read_bad,
         "; ".join(read_bad[:6]) or "节点框无重叠，元素数=%d 在可读范围" % len(nodes))
+
+    # C14 线宽-证据强度一致：图例↔图面↔style 配置三者自洽。
+    # 题面方向4明确要求"线宽→置信度映射、图例/图面/数据三者一致"。
+    lw_cfg = style.get("line_width", {})
+    key_to_cfg = {"high": "high_confidence", "low": "low_confidence",
+                  "base": "base", "feedback": "feedback"}
+    lw_bad = []
+    used_width_keys = set()
+    for e in edges:
+        t = edge_by_id.get(str(e["id"]), "")
+        declared = _attr(t, "data-line-width-key")
+        expect_key = ("feedback" if e.get("feedback") else
+                      "high" if e.get("confidence") == "high" else
+                      "low" if e.get("confidence") == "low" else "base")
+        if declared != expect_key:
+            lw_bad.append("%s 线宽键%s≠按置信度应为%s" % (e["id"], declared, expect_key))
+        used_width_keys.add(expect_key)
+        # stroke-width 必须与配置值一致（数值容差 0.01）
+        sw = _attr(t, "stroke-width")
+        want = float(lw_cfg.get(key_to_cfg[expect_key], 2.0))
+        try:
+            if abs(float(sw) - want) > 0.01:
+                lw_bad.append("%s stroke-width=%s≠配置%s(%s)" % (e["id"], sw, want, expect_key))
+        except ValueError:
+            lw_bad.append("%s 缺 stroke-width" % e["id"])
+    legend_w = set(re.findall(r'data-legend-line-width="([^"]+)"', svg))
+    for k in used_width_keys:
+        if k not in legend_w:
+            lw_bad.append("图例缺线宽项%s（图面已使用）" % k)
+    add("C14_line_width_consistency", not lw_bad,
+        "; ".join(lw_bad[:6]) or "线宽按置信度/反馈编码，图面=%s 图例=%s" %
+        (sorted(used_width_keys), sorted(legend_w)))
+
+    # C15 端点样式图例：图面实际用到的 marker 必须在图例有说明。
+    # 题面方向2/结果正确性："激活、抑制、结合、修饰、转运可区分"含端点样式。
+    used_markers = {e.get("marker", "none") for e in edges}
+    legend_markers = set(re.findall(r'data-legend-marker="([^"]+)"', svg))
+    mark_bad = [m for m in used_markers if m not in legend_markers]
+    add("C15_marker_legend", not mark_bad,
+        ("图面端点%s 图例缺:%s" % (sorted(used_markers), sorted(mark_bad))) if mark_bad else
+        "图面端点=%s 均有图例说明" % sorted(used_markers))
+
+    # C16 反馈环走向：feedback=true 的边须用弧线（path≥3段）且按反馈线宽绘制。
+    # 题面方向3："分支与反馈环的走向"使布局本身传达正确机制结构。
+    fb_bad = []
+    for e in edges:
+        if not e.get("feedback"):
+            continue
+        pts = e.get("path", [])
+        if len(pts) < 3:
+            fb_bad.append("%s 反馈环非弧线(段数=%d)" % (e["id"], len(pts)))
+        t = edge_by_id.get(str(e["id"]), "")
+        if _attr(t, "data-line-width-key") != "feedback":
+            fb_bad.append("%s 反馈环未按反馈线宽绘制" % e["id"])
+    add("C16_feedback_flow", not fb_bad,
+        "; ".join(fb_bad[:6]) or "反馈环=%d 均为弧线且线宽可区分" %
+        sum(1 for e in edges if e.get("feedback")))
+
+    # C17 字体可替换：<text> 用字体栈且含通用回退族，未转曲为 path/位图。
+    # 题面方向5："字体可替换的源文件"，换环境打开不丢字。
+    font_bad = []
+    text_tags = re.findall(r"<text\b[^>]*>", svg)
+    if not text_tags:
+        font_bad.append("无<text>可替换文字")
+    generic = ("sans-serif", "serif", "monospace", "cursive", "system-ui")
+    for t in text_tags:
+        fam = _attr(t, "font-family")
+        if not fam:
+            font_bad.append("文字缺font-family")
+            break
+        if not any(g in fam.lower() for g in generic) and "," not in fam:
+            font_bad.append("字体非可替换栈:%s" % fam[:24])
+            break
+    add("C17_font_replaceable", not font_bad,
+        "; ".join(font_bad[:4]) or "文字用字体栈(%d处<text>)，含通用回退族可替换" % len(text_tags))
+
+    # C18 图结构完整：ID 唯一 + 边端点指向存在的节点 + 自环须声明。
+    # 题面："图上的每一条边能否回溯""画错一处等于给出错误论断"。
+    # 独立于 C2（C2 只比对 SVG↔spec；若两者被同时改错，只有本项能抓）。
+    struct_bad = []
+    node_ids = [str(n.get("id")) for n in nodes]
+    edge_ids = [str(e.get("id")) for e in edges]
+    # 边端点在 build_diagram 里存的是 label（pos.get(r["source"]) 按 label 索引），
+    # 不是 id（id 会把 "GTP-RAS" 规范成 "GTP_RAS"）——端点必须对照 label 集合。
+    node_labels = [str(n.get("label")) for n in nodes]
+    dup_n = {x for x in node_ids if node_ids.count(x) > 1}
+    dup_e = {x for x in edge_ids if edge_ids.count(x) > 1}
+    dup_l = {x for x in node_labels if node_labels.count(x) > 1}
+    if dup_n:
+        struct_bad.append("重复节点ID:%s" % sorted(dup_n))
+    if dup_e:
+        struct_bad.append("重复边ID:%s" % sorted(dup_e))
+    if dup_l:
+        struct_bad.append("重复节点label:%s" % sorted(dup_l))
+    lset = set(node_labels)
+    for e in edges:
+        s, t = str(e.get("source", "")), str(e.get("target", ""))
+        if s not in lset:
+            struct_bad.append("%s source=%s不存在" % (e.get("id"), s))
+        if t not in lset:
+            struct_bad.append("%s target=%s不存在" % (e.get("id"), t))
+        if s == t and not e.get("self_loop"):
+            struct_bad.append("%s 自环%s->%s未声明self_loop" % (e.get("id"), s, t))
+    add("C18_graph_integrity", not struct_bad,
+        "; ".join(struct_bad[:6]) or "节点/边ID唯一，%d条边端点均指向存在实体label" % len(edges))
 
     overall = "pass" if all(c["status"] == "pass" for c in checks) else "fail"
     return {
