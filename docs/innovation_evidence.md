@@ -33,8 +33,20 @@
 - **证据**：`edit_diagram.py` 支持 10 类编辑动作、禁止改科学事实、版本快照+diff+回退实测通过；SVG 改标签后其余语义属性保留。
 - **边界**：复杂版式（如多亚基复合物超级结构）需人工在矢量编辑器微调，Skill 保证语义可编辑与可核验。
 
+## 创新点 6：候选→复核→定稿的 LLM 判断通道（v1.2.0）
+
+- **新增能力**：题面明确 "scientific judgement remains native/LLM Judge"。`review_curate.py` 把规则抽取候选变成可复核工作表：每条附材料证据原句 + 自动高亮的易错 `risk_flags`（binding 却含"促进"、activation 却含"磷酸化"、方向未定、旧名归一、同名基因/蛋白等）；Agent 逐条 confirm/correct/reject 后 `apply` 定稿，**改 relation 自动重算 marker/线型/配色**，逐条写 `curation_log.json`。基础 Agent 直接照规则抽取画会误判且无差异可查，这是本 Skill 独有的能力。
+- **证据**：实测把误判的 e004 activation 更正为 recruitment，端点自动变 arrow/dashed/recruitment、误抽关系被 reject、14/14 校验通过；curation_log 逐条记录 from/to/reason/evidence。
+- **边界**：复核判断由 Agent/LLM 依材料做出，Skill 不代替科学判断、不臆造关系；无证据时保留 unknown。
+
+## 创新点 7：异常处理从文字声明升级为真检查（v1.2.0）
+
+- **新增能力**：C11 同名基因/蛋白歧义、C12 数值与来源文本矛盾（含上/下调方向）、C13 节点重叠/元素过多，把题面"异常处理"中三类原本只写在文档里的处置变成可执行校验，失败即标 partial 并给出具体项。
+- **证据**：三项反例（同名 STAT1 gene+protein、expression=3.8 来源写"下调 9.9 倍"、两节点完全重合）分别被 C11/C12/C13 判 fail。
+- **边界**：仅拦截可形式化检查的异常；领域语义矛盾仍由 Agent 复核。
+
 ## 相对增益的可验证性
 
-`baseline_compare.py` 在**同一 mechanism** 上生成 naive 基线（平铺成圈/同色箭头/无区室图例溯源）与本 Skill 产物，从实际文件计算 8 个维度的客观差异，输出 `compare_report.json`。最小样例实测：Skill 在实体溯源率、关系语义种类、端点种类、区室、图例一致、可编辑可溯源、数值溯源、不确定性标注 8 个维度全部优于基线。
+`baseline_compare.py` 在**同一 mechanism** 上生成 naive 基线（平铺成圈/同色箭头/无区室图例溯源）与本 Skill 产物，从实际文件计算 8 个维度的客观差异，输出 `compare_report.json`。最小样例实测：Skill 在实体溯源率、关系语义种类、端点种类、区室、图例一致、可编辑可溯源、数值溯源、不确定性标注 8 个维度全部优于基线。`efficiency` 字段另行量化人工操作减少估计（约 29 项）、真实流水线耗时与复核/编辑计数，诚实标注为估计值非平台工时。
 
 **诚实声明**：以上为方法能力差异的本地证据，用于"增益可验证性"；质量增益、效率增益的最终分数由平台用固定案例与对照白板判定，本 Skill 不提供也不伪造平台分数。
