@@ -6,7 +6,7 @@
 - `material.md`：示意机制材料（EGF–MAPK 通路）。
 - `mechanism.json`：复核后的结构化机制（12 实体 / 11 关系，含区室、跨膜、反馈、不确定性）。
 - `edit_instructions.json`：示例编辑指令（含 2 条应被拒绝的科学事实修改）。
-- `run_demo/`：实际运行的文本产物（figure.svg / 各类 JSON 报告），**仅示意输出**。PNG/PDF 二进制未随纯文本提交包附带，按下列命令重跑即可重新生成（export_report.json 记录了真实导出参数）。
+- `run_demo/`：实际运行的文本产物（figure.svg / 各类 JSON 报告），**仅示意输出**，为 v1.2.0 生成的历史示例（validation.json 记 14 项）。PNG/PDF 二进制未随纯文本提交包附带，按下列命令用当前 v1.3.0 重跑即可重新生成 19 项校验与新的图例/线宽产物（export_report.json 记录了真实导出参数）。
 
 ## 复现
 ```bash
