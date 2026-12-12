@@ -43,8 +43,18 @@ def _node_attrs(n: Dict[str, Any], sha: str) -> str:
         'data-compartment="%s"' % _esc(n.get("compartment", "")),
         'data-transmembrane="%s"' % _esc(n.get("transmembrane", False)),
         'data-source-ref="%s"' % _esc(n.get("source_ref", "")),
+        'data-encoded-fields="%s"' % _esc(",".join(n.get("encoded_fields", []))),
+        'data-encoded-values="%s"' % _esc(json_encode(n.get("encoded_values", {}))),
+        'data-encoded-size-scale="%s"' % _esc(n.get("encoded_size_scale", 1.0)),
+        'data-encoded-fill="%s"' % _esc(n.get("encoded_fill", "")),
+        'data-data-source="%s"' % _esc(json_encode(n.get("data_source", {}))),
         'data-source-sha256="%s"' % _esc(sha),
     ])
+
+
+def json_encode(obj: Any) -> str:
+    import json
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
 def _edge_attrs(e: Dict[str, Any], sha: str) -> str:
@@ -160,6 +170,9 @@ def render(spec: Dict[str, Any]) -> str:
         shape = ns.get("shape", "ellipse")
         italic = ' font-style="italic"' if (ns.get("italic") or kind == "gene") else ""
         fill, stroke = ns.get("fill", "#FDEDEA"), ns.get("stroke", "#C6533F")
+        # 数据编码：显著性的深浅覆盖 kind 默认填充（有编码才覆盖，不臆造）
+        if n.get("encoded_fill"):
+            fill = n["encoded_fill"]
         attr = _node_attrs(n, sha)
         shape_tag = ""
         if shape == "ellipse":
@@ -187,7 +200,7 @@ def render(spec: Dict[str, Any]) -> str:
 
     # 图例层：颜色块 + 端点样式，与图面共用色表
     parts.append('<g id="layer_legend">')
-    lx, ly = 40, H - 74
+    lx, ly = 40, H - 150
     parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" font-weight="bold" fill="%s">图例</text>' %
                  (lx, ly - 6, _esc(font), fs, fg))
     cols = int(style.get("legend", {}).get("columns", 3))
@@ -201,8 +214,18 @@ def render(spec: Dict[str, Any]) -> str:
         parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="%s">%s</text>' %
                      (ix + 32, iy + 4, _esc(font), fs - 2, fg, _esc(it["label"])))
     # 不确定关系项
+    extra_y = ly + 14 + ((len(items) + cols - 1) // cols) * 22 + 4
     parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#6B7280">虚线/灰=关系或方向待确认（见 uncertainties）</text>' %
-                 (lx, ly + 14 + ((len(items) + cols - 1) // cols) * 22 + 4, _esc(font), fs - 3))
+                 (lx, extra_y, _esc(font), fs - 3))
+    # 数据编码图例：视觉通道 -> 数据字段 + 值域（与图面 encoded_* 同源）
+    de_legend = spec.get("data_encoding", [])
+    for j, enc in enumerate(de_legend):
+        ey = extra_y + 18 + j * 20
+        rng = enc.get("range", [])
+        label = "%s：%s [%s–%s]" % (enc.get("label", enc.get("channel", "")),
+                                    enc.get("field", ""), rng[0] if rng else "", rng[1] if len(rng) > 1 else "")
+        parts.append('<text x="%s" y="%s" font-family="%s" font-size="%s" fill="#374151" data-data-encoding="%s">%s</text>' %
+                     (lx, ey, _esc(font), fs - 3, _esc(enc.get("channel", "")), _esc(label)))
     parts.append('</g>')
 
     parts.append('</svg>')

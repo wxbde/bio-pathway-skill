@@ -1,25 +1,27 @@
 {
-  "pipeline_version": "1.0.0",
-  "case_id": "minimal-demo-01",
+  "pipeline_version": "1.1.0",
+  "case_id": "reg-min",
   "source": "examples/minimal_example/material.md",
   "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
-  "spec_sha256": "7c16582dc7137a11f607fd6720929cfbbe3cdc84529715405e2547ca69566a46",
-  "svg_sha256": "6ba983c6c07032122c2cb3db133e72ab18a042b3eeaa2d9d77f36755d301117f",
+  "spec_sha256": "4c3cf136ca3f797d159330ae56c9f0bd999323a982120e3b9b2f1191719061b6",
+  "svg_sha256": "f82ae240c2eced0092acc0daab9f483957a4b29f1702c15d3b6f11708ddbd02b",
   "script_sha256": {
-    "build_diagram.py": "f98dd44ff3a33dc39416fb28b5f4a6ac22a83b9aaabe150378f037602d59e127",
+    "baseline_compare.py": "a2b8f9c59f55e8537e4b7339e73a2febd4f9512470251978344651adad2397ac",
+    "build_diagram.py": "bdb81860e18467259585c336a32607c8d83037105b27f65442e865ee9205f3d1",
     "common.py": "9121eddead8659d201f39e299c7f0a656da7fd24ff4298aa9fea90a9748a5a81",
     "edit_diagram.py": "a84af913d3a32e1b367515324680d6d8706ed9fe6c416a985c4e4bdcb2c87aa0",
-    "extract_mechanism.py": "1ddf3883ced21f270ce007bd3a06de9ee80f9b114d06f290200ed10398c3d752",
-    "harbor_run.py": "1bd7289df03802cc0f1909485bdbcd022242e9802b2a9bce9b098af1d6b310e2",
-    "render_preview.py": "b090577c15ccb6457097ed83cd97b1002f7e57f383536776802af592e54c017e",
-    "render_svg.py": "cf60c0ec362f675eb9a03536294dd10c6d0ac2c0a8b1dcf39358ed6812ff42a4",
-    "run_pipeline.py": "2869d5f5134de3aba464cc91276070bdbd0d71aa1f9ae2ccfee228f39e2cc094",
-    "validate_diagram.py": "68714fb1ff19193958a82146cef2c124ec6ee14bb89438344874eac22a6a258d"
+    "extract_mechanism.py": "e2d88cb16e57aa98ac9243a95f2157b9d02304db4a354ee5a139d173815ccccd",
+    "harbor_run.py": "e77a9626875e0d5c17e2384a420805c0d5c12b6a9f578af50a12a142786d1046",
+    "render_preview.py": "39eb3136a4000ce56a15e20612f3fc34e647790904d40be61dd5f6a5ebade12c",
+    "render_svg.py": "c74280fd17a1cd8c1ba23b30b8719c8cb22bff9bc878efc8edb6d9237baf2b7f",
+    "run_pipeline.py": "cdec38def66554d86815d19b8cc2ab6f3547d669901f7b66e4241a20227c7346",
+    "stability_test.py": "003555a67dcfa9d96d594130fe64794c4c9b0e05d32fbea7e656b836526b91b3",
+    "validate_diagram.py": "fca068b2e6b56fb6e82f35c0da54d169c30764d7560b3ca88f43464a1f5f0cf7"
   },
   "config_sha256": {
     "compartments.json": "e7fc05d0d4a56d50a7abaecb69433b23d77d6273695df0a6d93aea82b1cd69df",
     "interaction_map.json": "6b0d1eeb7080cbb9df7430db48ed1293c6a73b8d5bf8908b349441053f5a2ef5",
-    "style_presets.json": "a0bfcda10d69ac1b07e3f7616c37cb8d970cb68e0aca69dd5ec62e128edb18ca"
+    "style_presets.json": "b8f258e861aa5f69f36285eb864b95a17a61e42b9cb7553a8004715b412d827e"
   },
   "steps": [
     "extract/load",
@@ -31,5 +33,5 @@
     "evidence_map"
   ],
   "elapsed_s": 2.61,
-  "finished_at": "2026-12-12T15:57:11+08:00"
+  "finished_at": "2026-12-12T16:21:17+08:00"
 }

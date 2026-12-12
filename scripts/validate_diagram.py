@@ -195,6 +195,57 @@ def validate(spec: Dict[str, Any], svg: str, export_report: Dict[str, Any],
         edit_bad.append("无<text>可编辑文字")
     add("C9_editable", not edit_bad, "; ".join(edit_bad) or "原生矢量/文字可编辑，图元数一致")
 
+    # C10 数据编码一致（图例-图面-数据三者同源）+ 数值必须有来源
+    enc_bad = []
+    de_legend = spec.get("data_encoding", [])
+    enc_report = spec.get("encoding_report", {})
+    # 任何被编码的字段都必须有 data_source，禁止无来源数值
+    for miss in enc_report.get("missing_source", []):
+        enc_bad.append("实体%s 编码字段%s无材料来源" % (miss["id"], miss["fields"]))
+    # 图例声明的通道，必须在 SVG 图例层有对应标注
+    for enc in de_legend:
+        ch = enc.get("channel", "")
+        if ('data-data-encoding="%s"' % ch) not in svg:
+            enc_bad.append("图例缺数据编码通道%s" % ch)
+    # 真检查：图例层所有文字的 y 必须在画布内（防止"图例写了却画到画布外"的假通过）
+    canvas_h = float(spec.get("canvas", {}).get("height", 830))
+    legend_block = re.search(r'<g id="layer_legend">(.*?)</g>', svg, re.S)
+    if legend_block:
+        for t in re.findall(r'<text\b[^>]*>', legend_block.group(1)):
+            yv = _attr(t, "y")
+            try:
+                if yv and float(yv) >= canvas_h:
+                    enc_bad.append("图例文字超出画布(y=%s≥%s)" % (yv, canvas_h))
+            except ValueError:
+                pass
+    # 图面每个带编码的节点：SVG data-encoded-values 与 spec encoded_values 一致
+    for n in nodes:
+        if not n.get("encoded_fields"):
+            continue
+        t = node_by_id.get(str(n["id"]), "")
+        import html as _html
+        vals = _html.unescape(_attr(t, "data-encoded-values"))
+        try:
+            import json as _json
+            svg_vals = _json.loads(vals) if vals else {}
+        except Exception:
+            svg_vals = {}
+        for k, v in n.get("encoded_values", {}).items():
+            if abs(float(svg_vals.get(k, 1e18)) - float(v)) > 1e-6:
+                enc_bad.append("%s 图面%s值与spec不符(%s≠%s)" % (n["id"], k, svg_vals.get(k), v))
+        # 有编码的节点必须在 SVG 里体现为不同尺寸或不同填充（防止"声明了却没画"）
+        sc_attr = _attr(t, "data-encoded-size-scale")
+        if n.get("encoded_fields") and n.get("encoded_size_scale", 1.0) != 1.0 and not sc_attr:
+            enc_bad.append("%s 编码尺寸未在SVG体现" % n["id"])
+        src = n.get("data_source", {})
+        for fld in n.get("encoded_fields", []):
+            if not src.get(fld):
+                enc_bad.append("%s 字段%s缺data_source" % (n["id"], fld))
+    # 若有数值数据出现但完全没编码，提示（不算 fail， honesty）
+    add("C10_data_encoding", not enc_bad,
+        "; ".join(enc_bad[:6]) or ("编码通道=%d 节点=%d 图例/图面/数据一致且数值均有来源" %
+        (len(de_legend), enc_report.get("encoded_node_count", 0))))
+
     overall = "pass" if all(c["status"] == "pass" for c in checks) else "fail"
     return {
         "schema_version": "bio-pathway/validation-1.0",

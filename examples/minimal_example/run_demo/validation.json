@@ -1,6 +1,6 @@
 {
   "schema_version": "bio-pathway/validation-1.0",
-  "validated_at": "2026-12-12T15:57:11+08:00",
+  "validated_at": "2026-12-12T16:21:17+08:00",
   "checks": [
     {
       "check": "C1_structure",
@@ -51,11 +51,16 @@
       "check": "C9_editable",
       "status": "pass",
       "detail": "原生矢量/文字可编辑，图元数一致"
+    },
+    {
+      "check": "C10_data_encoding",
+      "status": "pass",
+      "detail": "编码通道=0 节点=0 图例/图面/数据一致且数值均有来源"
     }
   ],
   "summary": {
-    "total": 10,
-    "passed": 10,
+    "total": 11,
+    "passed": 11,
     "failed": 0
   },
   "overall": "pass"

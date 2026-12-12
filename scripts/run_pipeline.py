@@ -34,7 +34,7 @@ from common import (  # noqa: E402
 )
 
 SCRIPTS = Path(__file__).resolve().parent
-PIPELINE_VERSION = "1.0.0"
+PIPELINE_VERSION = "1.1.0"
 
 
 def _py(script: str, args: List[str]) -> subprocess.CompletedProcess:
@@ -59,6 +59,10 @@ def build_evidence(spec: Dict[str, Any], mech: Dict[str, Any], out_dir: Path) ->
             "kind": n.get("kind"), "species": n.get("species"),
             "compartment": n.get("compartment"), "transmembrane": n.get("transmembrane"),
             "source_ref": n.get("source_ref", ""), "source_sha256": sha,
+            # 数值数据编码溯源：每个被编码的数值对应材料原句
+            "data": n.get("data", {}),
+            "data_source": n.get("data_source", {}),
+            "encoded_fields": n.get("encoded_fields", []),
         })
     edge_map = []
     for e in spec.get("edges", []):

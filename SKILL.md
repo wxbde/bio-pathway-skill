@@ -113,6 +113,22 @@ python scripts/harbor_run.py --case-json /input/case.json --out-dir /app/output
 ## 自测与校验
 
 `examples/minimal_example/` 有完整可跑样例（材料 + 机制 + 编辑指令 + 运行产物 + 自测记录）。
-校验 10 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性。任一项 fail 则 overall=fail，产物标 partial。
+校验 11 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性、**数据编码一致（图例-图面-数据同源且数值有来源）**。任一项 fail 则 overall=fail，产物标 partial。
 
-详见 `references/`（nomenclature / interaction_semantics / layout_compartments / legend_encoding / validation / editing）与 `docs/usage.md`。
+### 数值数据编码（可选，命中"图例与数据编码"得分点）
+若材料给出表达量/显著性等数值，写入实体的 `data`，并为**每个数值**写 `data_source`（材料原句）：
+```json
+{"id":"EGFR","kind":"protein","compartment":"membrane",
+ "data":{"expression":4.2,"significance":0.0008},
+ "data_source":{"expression":"S01: EGFR 表达上调 4.2 倍","significance":"S01: p=0.0008"}}
+```
+`config/style_presets.json` 的 `data_encoding` 定义映射（表达量→节点大小、p 值→填充深浅）。图例由同一配置生成；校验 C10 逐节点核对图例/图面/数据一致，**数值无来源判 fail**（宁可不编码，不臆造）。无数据的实体用默认样式。
+
+### 增益对照与稳定性自测
+```bash
+python scripts/baseline_compare.py --mechanism mech.json --skill-out <run输出目录> --out compare_report.json
+python scripts/stability_test.py --out stability_report.json
+```
+`baseline_compare.py` 在同一机制上生成 naive 基线对照，输出 8 维客观增益证据；`stability_test.py` 覆盖线性/分支/反馈环/多区室四类拓扑×2 次运行的确定性与可编辑性。
+
+详见 `references/`（nomenclature / interaction_semantics / layout_compartments / legend_encoding / validation / editing）、`assets/`（glyph_library / layout_templates）、`examples/case_bank/`（题集）、`docs/`（usage / CHANGELOG / innovation_evidence）、`SCORE_ALIGNMENT.md`（逐分对齐表）。

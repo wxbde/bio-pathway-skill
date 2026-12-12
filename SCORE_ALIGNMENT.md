@@ -1,0 +1,65 @@
+# 评分点逐分对齐表（SCORE_ALIGNMENT）
+
+按 `task.md` 评分维度逐条列出：得分点 → 负责脚本/规则 → 自检项 → 产物证明。
+原则：每一分写清"谁负责、怎么验、哪份文件证明"；做不到的如实写边界，不假装覆盖。
+本表随版本更新；本地实测数据见 `examples/minimal_example/self_test_record.md` 与 `local-test` 记录摘要。
+
+---
+
+## 一、实际效果（40 分）
+
+| 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
+|---|---|---|---|---|
+| 任务完成度 | 15 | `run_pipeline.py` 串起 读材料→定实体关系→布局图例→源文件+导出件 全闭环；`extract_mechanism.py` 提供候选，`harbor_run.py` 适配平台 case | 流水线每阶段 log；`status=completed` | `run.log`、`version_log.json`（steps 含 extract/load→build→render→validate→evidence）、`result.json.status` |
+| 结果正确性 | 15 | `extract_mechanism.py` 关系词→语义映射（按分句、定语/否定陷阱）；`build_diagram.py` 区室/跨膜/方向布局；`render_svg.py` 基因斜体蛋白正体 | C3 端点语义、C5 命名规范、C6 区室跨膜、C7 方向不确定、C10 数据编码 | `validation.json`（逐项 pass）、`figure.svg`（data-* 语义）、`evidence_map.json`（实体/边→材料原句） |
+| 结果完整性 | 5 | `build_diagram.py` 生成全部实体/边/分支/反馈/图例；`render_preview.py` 出 PNG/PDF/SVG | C1 结构完整（nodes/edges/legend + 五图层）、C8 导出件 | `figure.svg`、`render/figure.png`、`figure.pdf`、`diagram_spec.json` |
+| 结果可核验性 | 5 | `run_pipeline.build_evidence` 逐元素证据映射；`version_log` 记脚本/配置/spec/SVG 哈希；`export_report` 记导出参数 | C2 节点/边溯源、C10 数值来源 | `evidence_map.json`、`version_log.json`、`export_report.json`、`validation.json` |
+
+## 二、使用增益（25 分）
+
+| 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
+|---|---|---|---|---|
+| 质量增益 | 15 | 结构化机制映射、语义端点、区室约束、图例一致、可编辑源（见"创新点"五节） | `baseline_compare.py` 8 维客观对照 | `compare_report.json`（8/8 维度改善的实测值） |
+| 效率增益 | 5 | `run_pipeline.py` 一键出全套产物；`edit_diagram.py` 局部编辑+回退免重画 | 编辑动作数 vs 重画轮次；`version_log.elapsed_s` | `edit_report.json`、`revision_diff.json`、`version_log.json` |
+| 增益可验证性 | 5 | `baseline_compare.py` 在**同一 mechanism** 上生成 naive 基线 vs Skill 产物，从实际文件算差异 | 对照报告逐维度 baseline/skill/delta | `compare_report.json`、`_baseline/naive_baseline.svg` |
+
+> 边界：质量/效率增益最终分数由平台固定案例 + 对照白板判定；本 Skill 提供客观对照工具与实测证据，不伪造平台分数。
+
+## 三、创新增益（15 分）
+
+| 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
+|---|---|---|---|---|
+| 新增能力 | 5 | 文字→图元边结构化映射、箭头语义判定、区室约束布局、图例数据编码校验、可编辑源生成 | 五项能力各有对应校验项 | `docs/innovation_evidence.md` 创新点1-5 + `validation.json` |
+| 方法改进 | 5 | 命名归一、实体消歧、分句关系判定、全局列布局、真校验 | C3/C5/C6/C10 | `references/`（nomenclature/interaction_semantics/layout_compartments/legend_encoding/validation） |
+| 创新证据 | 5 | 逐项写清相对基础 Agent 的能力边界与价值 | 边界声明 + 实测反例 | `docs/innovation_evidence.md`（含"故意删 data_source→C10 fail"等反证） |
+
+## 四、可靠体验（10 分）
+
+| 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
+|---|---|---|---|---|
+| 调用与易用性 | 3 | `SKILL.md` frontmatter(name/description) 写清触发条件；调用流程与示例 | 按说明能否独立跑通最小样例 | `SKILL.md`、`docs/usage.md`、`examples/minimal_example/README.md` |
+| 运行稳定性 | 4 | `build_diagram.py` 确定性的全局列布局 | `stability_test.py` 4 拓扑×2 次，校验pass+可编辑+重复指纹一致 | `stability_report.json`（4/4 通过） |
+| 异常处理 | 3 | `SKILL.md` 异常处理章 + `edit_diagram.py` 拒绝改科学事实 + `harbor_run.py` partial 状态 | 缺方向/歧义/矛盾/字体/导出失败/元素过多六类处置 | `SKILL.md`、`validation.json` C7、前后述回退实测、`result.json.uncertainty` |
+
+## 五、生态贡献（10 分）
+
+| 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
+|---|---|---|---|---|
+| 文档完整性 | 3 | SKILL.md + references(6) + docs(usage/CHANGELOG/innovation_evidence) + SUBMISSION.md | 使用/依赖/配置/示例/规范/范围/限制/维护齐全 | 上述文件 |
+| 资源可复用性 | 4 | 图元库、布局模板、配色/关系配置、校验脚本、题集 | 他人能否按模板构造新案例并复用图元 | `assets/glyph_library.md`、`assets/layout_templates.md`、`config/`、`examples/case_bank/` |
+| 分享推广价值 | 3 | GitHub 公开仓库 + 沉淀案例/规范/题集 | 免登录可打开、可复用 | `GITHUB_URL.txt`、`examples/case_bank/README.md` |
+
+## 六、GitHub 公开链接（附加 5 分）
+
+- 负责：`GITHUB_URL.txt` 第一行写公开仓库链接。
+- 自检：匿名 API 核验 `private=false`、文件可读。
+- 证明：`https://github.com/wxbde/bio-pathway-skill`（提交前匿名确认可打开）。
+
+---
+
+## 覆盖缺口与诚实边界
+
+1. **平台固定案例未本地实测**：数据集因本机缺 bohr 登录态未下载，本地仅用最小样例 + 自建多拓扑案例验证；正式案例效果由平台下发后决定。此为客观限制，不伪装为已覆盖。
+2. **科学判断归属**：relation 是否正确由 Agent/LLM 依材料复核，本 Skill 保证"图面与声明一致"而非代替科学判断（题目明确禁止臆造）。
+3. **增益分数归属**：平台对照白板判定，本 Skill 提供可核验对照工具，不伪造分数。
+4. **复杂版式**：多亚基超级结构等仍需在矢量编辑器人工微调，Skill 保证语义可编辑与可核验。

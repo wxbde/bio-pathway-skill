@@ -1,6 +1,6 @@
 {
-  "png": "render/figure.png",
-  "pdf": "figure.pdf",
+  "png": "examples/minimal_example/run_demo/render/figure.png (示意，二进制未随包提交，可复现生成)",
+  "pdf": "examples/minimal_example/run_demo/figure.pdf (示意，二进制未随包提交，可复现生成)",
   "width_px": 2360,
   "height_px": 1520,
   "dpi": 300,
@@ -9,5 +9,5 @@
   "font_file": "Microsoft YaHei (msyh.ttc)",
   "cjk_safe": true,
   "rendered_at": "2026-12-12T15:57:11+00:00",
-  "note": "本示例为纯文本提交包，PNG/PDF 二进制未随包附带；按 README 命令重跑 run_pipeline 即可重新生成。此处记录一次真实运行的导出参数。"
+  "note": "本文件为文本示意；PNG/PDF 二进制未随提交包提交，按 SKILL.md 命令可重新生成。"
 }

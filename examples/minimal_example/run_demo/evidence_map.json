@@ -1,6 +1,6 @@
 {
   "schema_version": "bio-pathway/evidence-1.0",
-  "generated_at": "2026-12-12T15:57:11+08:00",
+  "generated_at": "2026-12-12T16:21:17+08:00",
   "source": "examples/minimal_example/material.md",
   "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
   "entities": [
@@ -12,7 +12,10 @@
       "compartment": "extracellular",
       "transmembrane": false,
       "source_ref": "S01: EGF 配体在细胞外",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "EGFR",
@@ -22,7 +25,10 @@
       "compartment": "membrane",
       "transmembrane": true,
       "source_ref": "S01: 结合跨膜受体 EGFR",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "GRB2",
@@ -32,7 +38,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S02: 接头蛋白 GRB2",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "SOS",
@@ -42,7 +51,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S02: 募集 SOS",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "RAS",
@@ -52,7 +64,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S03: RAS 由 GDP 结合状态转换为 GTP 结合状态",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "RAF",
@@ -62,7 +77,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S04: 激活 RAF 激酶",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "MEK",
@@ -72,7 +90,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S04: RAF 磷酸化 MEK",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "ERK",
@@ -82,7 +103,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S05: MEK 磷酸化 ERK",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "ELK1",
@@ -92,7 +116,10 @@
       "compartment": "nucleus",
       "transmembrane": false,
       "source_ref": "S06: 核内激活转录因子 ELK1",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "FOS",
@@ -102,7 +129,10 @@
       "compartment": "nucleus",
       "transmembrane": false,
       "source_ref": "S06: 促进 FOS 基因的表达",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "PTEN",
@@ -112,7 +142,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S07: PTEN 通过去磷酸化 PIP3",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     },
     {
       "entity_id": "AKT",
@@ -122,7 +155,10 @@
       "compartment": "cytoplasm",
       "transmembrane": false,
       "source_ref": "S07: 抑制 AKT 的活化",
-      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"
+      "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
+      "data": {},
+      "data_source": {},
+      "encoded_fields": []
     }
   ],
   "relations": [

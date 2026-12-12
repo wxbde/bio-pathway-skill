@@ -131,7 +131,7 @@ def render(spec: Dict[str, Any]) -> tuple:
         kind = n.get("kind", "protein")
         ns = node_styles.get(kind, node_styles.get("protein", {}))
         shape = ns.get("shape", "ellipse")
-        fill = rgb(ns.get("fill", "#FDEDEA"))
+        fill = rgb(n.get("encoded_fill") or ns.get("fill", "#FDEDEA"))
         stroke = rgb(ns.get("stroke", "#C6533F"))
         xy0, xy1 = sc((x + 4, y + 4)), sc((x + w - 4, y + h - 4))
         if shape == "ellipse":
@@ -148,7 +148,7 @@ def render(spec: Dict[str, Any]) -> tuple:
             d.line([sc((x + 10, y + h + 2)), sc((x + w - 10, y + h + 2))], fill=stroke, width=2)
 
     # 图例
-    lx, ly = 40, H - 74
+    lx, ly = 40, H - 150
     d.text(sc((lx, ly - 6)), "图例", font=f_node, fill=fg)
     items = spec.get("legend", [])
     cols = int(style.get("legend", {}).get("columns", 3))
@@ -158,6 +158,15 @@ def render(spec: Dict[str, Any]) -> tuple:
         colv = rgb(it["color"])
         d.line([sc((ix, iy)), sc((ix + 26, iy))], fill=colv, width=3)
         d.text(sc((ix + 32, iy)), it["label"], font=f_small, fill=fg)
+    # 数据编码图例
+    de_legend = spec.get("data_encoding", [])
+    de_y = ly + 14 + ((len(items) + cols - 1) // cols) * 22 + 4
+    de_y += 18
+    for j, enc in enumerate(de_legend):
+        rng = enc.get("range", [])
+        label = "%s：%s [%s–%s]" % (enc.get("label", enc.get("channel", "")),
+                                    enc.get("field", ""), rng[0] if rng else "", rng[1] if len(rng) > 1 else "")
+        d.text(sc((lx, de_y + j * 20)), label[:40], font=f_small, fill=(55, 65, 81))
     return img, fp, (int(W * scale), int(H * scale))
 
 

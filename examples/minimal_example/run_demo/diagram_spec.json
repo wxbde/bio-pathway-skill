@@ -1,13 +1,13 @@
 {
   "schema_version": "bio-pathway/diagram-1.0",
-  "built_at": "2026-12-12T15:57:09+08:00",
-  "case_id": "minimal-demo-01",
+  "built_at": "2026-12-12T16:21:15+08:00",
+  "case_id": "reg-min",
   "title": "示例：EGF–MAPK 信号通路（教学示意）",
   "source": "examples/minimal_example/material.md",
   "source_sha256": "d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f",
   "canvas": {
     "width": 1180,
-    "height": 760
+    "height": 830
   },
   "style_digest": "style_presets.json",
   "lanes": [
@@ -16,28 +16,28 @@
       "lane": "extracellular",
       "label": "细胞外",
       "y0": 70.0,
-      "y1": 218.5
+      "y1": 222.5
     },
     {
       "id": "lane_membrane",
       "lane": "membrane",
       "label": "细胞膜",
-      "y0": 218.5,
-      "y1": 367.0
+      "y0": 222.5,
+      "y1": 375.0
     },
     {
       "id": "lane_cytoplasm",
       "lane": "cytoplasm",
       "label": "细胞质",
-      "y0": 367.0,
-      "y1": 515.5
+      "y0": 375.0,
+      "y1": 527.5
     },
     {
       "id": "lane_nucleus",
       "lane": "nucleus",
       "label": "细胞核",
-      "y0": 515.5,
-      "y1": 664.0
+      "y0": 527.5,
+      "y1": 680.0
     }
   ],
   "nodes": [
@@ -51,10 +51,18 @@
       "transmembrane": false,
       "confidence": "high",
       "source_ref": "S01: EGF 配体在细胞外",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 42.0,
-      "y": 115.2,
+      "y": 117.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "EGFR",
@@ -66,10 +74,18 @@
       "transmembrane": true,
       "confidence": "high",
       "source_ref": "S01: 结合跨膜受体 EGFR",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 134.3,
-      "y": 263.8,
+      "y": 269.8,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "GRB2",
@@ -81,10 +97,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S02: 接头蛋白 GRB2",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 226.7,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "SOS",
@@ -96,10 +120,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S02: 募集 SOS",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 319.0,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "RAS",
@@ -111,10 +143,18 @@
       "transmembrane": false,
       "confidence": "high",
       "source_ref": "S03: RAS 由 GDP 结合状态转换为 GTP 结合状态",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 411.3,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "RAF",
@@ -126,10 +166,18 @@
       "transmembrane": false,
       "confidence": "high",
       "source_ref": "S04: 激活 RAF 激酶",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 503.7,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "MEK",
@@ -141,10 +189,18 @@
       "transmembrane": false,
       "confidence": "high",
       "source_ref": "S04: RAF 磷酸化 MEK",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 596.0,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "ERK",
@@ -156,10 +212,18 @@
       "transmembrane": false,
       "confidence": "high",
       "source_ref": "S05: MEK 磷酸化 ERK",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 688.3,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "ELK1",
@@ -171,10 +235,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S06: 核内激活转录因子 ELK1",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 780.7,
-      "y": 560.8,
+      "y": 574.8,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "FOS",
@@ -186,10 +258,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S06: 促进 FOS 基因的表达",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 873.0,
-      "y": 560.8,
+      "y": 574.8,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "PTEN",
@@ -201,10 +281,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S07: PTEN 通过去磷酸化 PIP3",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 965.3,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     },
     {
       "id": "AKT",
@@ -216,10 +304,18 @@
       "transmembrane": false,
       "confidence": "medium",
       "source_ref": "S07: 抑制 AKT 的活化",
+      "data": {},
+      "data_source": {},
+      "encoded_size_scale": 1.0,
+      "encoded_fill": "",
+      "encoded_fields": [],
+      "encoded_values": {},
+      "clamped": [],
+      "missing_source": [],
       "x": 1057.7,
-      "y": 412.2,
+      "y": 422.2,
       "w": 80.3,
-      "h": 58
+      "h": 58.0
     }
   ],
   "edges": [
@@ -240,28 +336,28 @@
       "path": [
         [
           82.2,
-          173.2
+          175.2
         ],
         [
           82.2,
-          218.5
+          222.5
         ],
         [
           128.3,
-          218.5
+          222.5
         ],
         [
           128.3,
-          263.8
+          269.8
         ],
         [
           174.5,
-          263.8
+          269.8
         ]
       ],
       "label_at": [
         105.2,
-        209.5
+        213.5
       ]
     },
     {
@@ -281,28 +377,28 @@
       "path": [
         [
           174.5,
-          321.8
+          327.8
         ],
         [
           174.5,
-          367.0
+          375.0
         ],
         [
           220.6,
-          367.0
+          375.0
         ],
         [
           220.6,
-          412.2
+          422.2
         ],
         [
           266.8,
-          412.2
+          422.2
         ]
       ],
       "label_at": [
         197.5,
-        358.0
+        366.0
       ]
     },
     {
@@ -322,16 +418,16 @@
       "path": [
         [
           307.0,
-          441.2
+          451.2
         ],
         [
           319.0,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         313.0,
-        486.2
+        496.2
       ]
     },
     {
@@ -351,16 +447,16 @@
       "path": [
         [
           399.3,
-          441.2
+          451.2
         ],
         [
           411.3,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         405.3,
-        486.2
+        496.2
       ]
     },
     {
@@ -380,16 +476,16 @@
       "path": [
         [
           491.6,
-          441.2
+          451.2
         ],
         [
           503.7,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         497.6,
-        486.2
+        496.2
       ]
     },
     {
@@ -409,16 +505,16 @@
       "path": [
         [
           584.0,
-          441.2
+          451.2
         ],
         [
           596.0,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         590.0,
-        486.2
+        496.2
       ]
     },
     {
@@ -438,16 +534,16 @@
       "path": [
         [
           676.3,
-          441.2
+          451.2
         ],
         [
           688.3,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         682.3,
-        486.2
+        496.2
       ]
     },
     {
@@ -467,28 +563,28 @@
       "path": [
         [
           728.4,
-          470.2
+          480.2
         ],
         [
           728.4,
-          515.5
+          527.5
         ],
         [
           774.6,
-          515.5
+          527.5
         ],
         [
           774.6,
-          560.8
+          574.8
         ],
         [
           820.9,
-          560.8
+          574.8
         ]
       ],
       "label_at": [
         751.5,
-        506.5
+        518.5
       ]
     },
     {
@@ -508,16 +604,16 @@
       "path": [
         [
           861.0,
-          589.8
+          603.8
         ],
         [
           873.0,
-          589.8
+          603.8
         ]
       ],
       "label_at": [
         867.0,
-        634.8
+        648.8
       ]
     },
     {
@@ -537,24 +633,24 @@
       "path": [
         [
           1005.4,
-          470.2
+          480.2
         ],
         [
           1039.4,
-          492.2
+          502.2
         ],
         [
           1131.9,
-          390.2
+          400.2
         ],
         [
           1097.9,
-          412.2
+          422.2
         ]
       ],
       "label_at": [
         1039.4,
-        441.2
+        451.2
       ]
     },
     {
@@ -574,16 +670,16 @@
       "path": [
         [
           676.3,
-          441.2
+          451.2
         ],
         [
           688.3,
-          441.2
+          451.2
         ]
       ],
       "label_at": [
         682.3,
-        486.2
+        496.2
       ]
     }
   ],
@@ -645,6 +741,13 @@
       "label": "无向/未定"
     }
   ],
+  "data_encoding": [],
+  "encoding_report": {
+    "encoded_node_count": 0,
+    "legend": [],
+    "clamped": [],
+    "missing_source": []
+  },
   "uncertainties": [
     "e011 描述的是外源抑制剂作用而非内源调控，图中按抑制语义绘制，但应标注这是药物干预（来源 S08）",
     "AKT 支路与 MAPK 主支的汇合点材料未明确，未绘制跨分支连接"

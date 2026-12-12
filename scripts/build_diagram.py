@@ -86,8 +86,74 @@ def _main_chain(entities: List[Dict[str, Any]], relations: List[Dict[str, Any]])
     return chain
 
 
+def _hex_mix(c1: str, c2: str, t: float) -> str:
+    """在两种十六进制颜色间线性插值，t∈[0,1]。"""
+    def parse(c: str) -> tuple:
+        h = c.lstrip("#")
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    a, b = parse(c1), parse(c2)
+    t = max(0.0, min(1.0, t))
+    return "#%02X%02X%02X" % tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def _encode_data(e: Dict[str, Any], de: Dict[str, Any]) -> Dict[str, Any]:
+    """把实体 data 数值解析为视觉编码（节点大小缩放 + 填充色深浅）。
+
+    返回 {encoded_size_scale, encoded_fill, encoded_fields, encoded_values,
+          clamped, missing_source}。无数据字段时给出中性值 1.0 / 空，
+    让渲染器退回 kind 默认填充，避免臆造。
+    """
+    data = e.get("data") or {}
+    src = e.get("data_source") or {}
+    out = {
+        "encoded_size_scale": 1.0, "encoded_fill": "",
+        "encoded_fields": [], "encoded_values": {},
+        "clamped": [], "missing_source": [],
+    }
+    size_cfg = de.get("node_size", {})
+    color_cfg = de.get("node_color", {})
+
+    # 节点大小 ← expression
+    fld = size_cfg.get("field", "expression")
+    if size_cfg.get("enabled") and fld in data:
+        try:
+            v = float(data[fld])
+            lo, hi = float(size_cfg.get("min_value", 0)), float(size_cfg.get("max_value", 5))
+            slo, shi = float(size_cfg.get("min_scale", 0.82)), float(size_cfg.get("max_scale", 1.30))
+            t = (v - lo) / (hi - lo) if hi > lo else 0.0
+            if t < 0 or t > 1:
+                out["clamped"].append(fld)
+            out["encoded_size_scale"] = round(slo + (shi - slo) * max(0.0, min(1.0, t)), 3)
+            out["encoded_fields"].append(fld)
+            out["encoded_values"][fld] = v
+            if not src.get(fld):
+                out["missing_source"].append(fld)
+        except (TypeError, ValueError):
+            out["missing_source"].append(fld)
+
+    # 填充深浅 ← significance（p 越小越接近 to_fill）
+    fldc = color_cfg.get("field", "significance")
+    if color_cfg.get("enabled") and fldc in data:
+        try:
+            v = float(data[fldc])
+            pmax, pmin = float(color_cfg.get("max_p", 0.05)), float(color_cfg.get("min_p", 0.001))
+            t = (pmax - v) / (pmax - pmin) if pmax > pmin else 0.0
+            if t < 0 or t > 1:
+                out["clamped"].append(fldc)
+            out["encoded_fill"] = _hex_mix(color_cfg.get("from_fill", "#FDEDEA"),
+                                           color_cfg.get("to_fill", "#C0392B"), t)
+            out["encoded_fields"].append(fldc)
+            out["encoded_values"][fldc] = v
+            if not src.get(fldc):
+                out["missing_source"].append(fldc)
+        except (TypeError, ValueError):
+            out["missing_source"].append(fldc)
+    return out
+
+
 def build(mech: Dict[str, Any]) -> Dict[str, Any]:
     style = _style()
+    de = style.get("data_encoding", {})
     comp = _compartments()
     W = int(style.get("figure_width", 1180))
     H = int(style.get("figure_height", 760))
@@ -102,7 +168,7 @@ def build(mech: Dict[str, Any]) -> Dict[str, Any]:
         groups.setdefault(lane, []).append(e)
     used_lanes = [l for l in lane_order if groups.get(l)]
     n_lanes = max(len(used_lanes), 1)
-    top, bottom = 70, H - 96  # 顶部留标题，底部留图例
+    top, bottom = 70, H - 150  # 顶部留标题，底部留图例（含关系图例+数据编码图例）
     lane_h = (bottom - top) / n_lanes
 
     nodes: List[Dict[str, Any]] = []
@@ -129,6 +195,11 @@ def build(mech: Dict[str, Any]) -> Dict[str, Any]:
         col = col_of.get(e["label"], 0)
         cx = 36 + col_gap * (col + 0.5)
         cy = (y0 + y1) / 2
+        enc = _encode_data(e, de)
+        # 大小编码只作用于节点视觉尺寸，受列宽上限约束，避免与相邻节点重叠
+        scale = enc["encoded_size_scale"]
+        nw = min(node_w * scale, col_gap - 8)
+        nh = NODE_H * scale
         nodes.append({
             "id": e["id"], "label": e["label"],
             "display_name": e.get("display_name", e["label"]),
@@ -138,8 +209,16 @@ def build(mech: Dict[str, Any]) -> Dict[str, Any]:
             "transmembrane": bool(e.get("transmembrane", False)),
             "confidence": e.get("confidence", ""),
             "source_ref": e.get("source_ref", ""),
-            "x": round(cx - node_w / 2, 1), "y": round(cy - NODE_H / 2, 1),
-            "w": round(node_w, 1), "h": NODE_H,
+            "data": e.get("data", {}),
+            "data_source": e.get("data_source", {}),
+            "encoded_size_scale": enc["encoded_size_scale"],
+            "encoded_fill": enc["encoded_fill"],
+            "encoded_fields": enc["encoded_fields"],
+            "encoded_values": enc["encoded_values"],
+            "clamped": enc["clamped"],
+            "missing_source": enc["missing_source"],
+            "x": round(cx - nw / 2, 1), "y": round(cy - nh / 2, 1),
+            "w": round(nw, 1), "h": round(nh, 1),
         })
 
     pos = {n["label"]: n for n in nodes}
@@ -223,6 +302,32 @@ def build(mech: Dict[str, Any]) -> Dict[str, Any]:
                      for mk, mv in marker_map.items()
                      if any(e["marker"] == mk for e in edges)]
 
+    # 数据编码图例：只列出实际有节点被编码的通道，值域来自统一配置
+    de_legend: List[Dict[str, Any]] = []
+    encoded_nodes = [n for n in nodes if n.get("encoded_fields")]
+    if de.get("node_size", {}).get("enabled") and any(
+            de["node_size"]["field"] in n.get("encoded_fields", []) for n in nodes):
+        c = de["node_size"]
+        de_legend.append({"channel": "node_size", "field": c["field"],
+                          "label": c.get("label_zh", "节点大小"),
+                          "range": [c.get("min_value"), c.get("max_value")],
+                          "scale": [c.get("min_scale"), c.get("max_scale")]})
+    if de.get("node_color", {}).get("enabled") and any(
+            de["node_color"]["field"] in n.get("encoded_fields", []) for n in nodes):
+        c = de["node_color"]
+        de_legend.append({"channel": "node_color", "field": c["field"],
+                          "label": c.get("label_zh", "填充深浅"),
+                          "range": [c.get("max_p"), c.get("min_p")],
+                          "colors": [c.get("from_fill"), c.get("to_fill")]})
+    enc_report = {
+        "encoded_node_count": len(encoded_nodes),
+        "legend": de_legend,
+        "clamped": [{"id": n["id"], "fields": n.get("clamped", [])}
+                    for n in nodes if n.get("clamped")],
+        "missing_source": [{"id": n["id"], "fields": n.get("missing_source", [])}
+                           for n in nodes if n.get("missing_source")],
+    }
+
     return {
         "schema_version": "bio-pathway/diagram-1.0",
         "built_at": utc_now(),
@@ -237,6 +342,8 @@ def build(mech: Dict[str, Any]) -> Dict[str, Any]:
         "edges": edges,
         "legend": legend,
         "marker_legend": marker_legend,
+        "data_encoding": de_legend,
+        "encoding_report": enc_report,
         "uncertainties": mech.get("uncertainties", []),
     }
 

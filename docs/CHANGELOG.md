@@ -1,5 +1,14 @@
 # 变更记录
 
+## 1.1.0（2026-12-12）— 逐分对齐优化版
+按交接说明 7 条优化指令 + 评分表逐分对齐，补齐五个真实缺口：
+- **数据编码（方向4）**：`style_presets.data_encoding` 定义表达量→节点大小、p 值→填充深浅；`build_diagram._encode_data` 解析数值，`render_svg`/`render_preview` 绘制并输出 `data-encoded-*` 溯源；图例由同一配置生成；新增 **C10 数据编码真校验**（图例-图面-数据一致 + 数值必须有 `data_source`，无来源判 fail）；`evidence_map` 纳入数值溯源。实测：带数值样例 11/11 通过，删来源后 C10 fail。
+- **使用增益证据**：新增 `baseline_compare.py`，在同一机制上生成 naive 平铺基线 vs Skill 产物，从实际文件计算 8 维客观差异（实测 8/8 改善）。
+- **运行稳定性证据**：新增 `stability_test.py`，线性/分支/反馈环/多区室 4 拓扑×2 次运行，校验pass+可编辑+重复指纹一致（4/4 通过）。
+- **生态资源**：新增 `assets/glyph_library.md`（图元库）、`assets/layout_templates.md`（布局模板）、`examples/case_bank/`（可复用题集）、`docs/innovation_evidence.md`（创新边界与证据）。
+- **逐分对齐**：新增 `SCORE_ALIGNMENT.md`，逐条列出得分点→脚本→自检→产物证明，并如实标注平台案例未本地实测等边界。
+- 校验从 10 项增至 **11 项**；PIPELINE_VERSION 升 1.1.0。
+
 ## 1.0.0（2026-12-12）
 - 初版：生物机制图/通路图 Skill，围绕五个得分方向设计。
 - 实体模型：kind（gene/protein/complex/cell_type/compartment/small_molecule）+ species + synonyms + entity_id + source_ref；基因斜体、蛋白正体。

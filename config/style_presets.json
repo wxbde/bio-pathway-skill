@@ -2,7 +2,7 @@
   "schema_version": "bio-pathway/style-1.0",
   "description": "配色与端点样式预设。图例颜色由此表生成，图元颜色按 relation 的 color_key 取用，保证图例-图面-数据三者一致（校验脚本会逐边核对）。",
   "figure_width": 1180,
-  "figure_height": 760,
+  "figure_height": 830,
   "font_family": "Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif",
   "font_size": 15,
   "background": "#FFFFFF",
@@ -48,5 +48,32 @@
     "translocation": "转位",
     "expression": "表达调控",
     "unknown": "关系待确认"
+  },
+  "data_encoding": {
+    "description": "数值数据到视觉通道的映射。图例由此配置生成，图元按解析出的 encoded_* 值绘制，校验脚本逐节点核对图例-图面-数据三者一致。所有被编码的数值必须带 data_source（材料原句），否则校验判 fail。",
+    "node_size": {
+      "field": "expression",
+      "enabled": true,
+      "label_zh": "节点大小＝表达量",
+      "min_value": 0.0,
+      "max_value": 5.0,
+      "min_scale": 0.82,
+      "max_scale": 1.30
+    },
+    "node_color": {
+      "field": "significance",
+      "enabled": true,
+      "label_zh": "填充深浅＝显著性（p 值越小越深）",
+      "max_p": 0.05,
+      "min_p": 0.001,
+      "from_fill": "#FDEDEA",
+      "to_fill": "#C0392B"
+    },
+    "rules": [
+      "只有 mechanism.entities[].data 中出现的字段才被编码；没有数据的节点用 kind 默认填充与基准尺寸，不臆造数值。",
+      "每个被编码的字段必须在 data_source 中给出材料原句；禁数值无来源。",
+      "图例列出实际启用的编码通道及其值域；图面用 encoded_size_scale / encoded_fill 绘制。",
+      "节点大小缩放上限受列宽约束，不得重叠相邻节点；超出值域的数据夹到边界并在 uncertainties 标注。"
+    ]
   }
 }
