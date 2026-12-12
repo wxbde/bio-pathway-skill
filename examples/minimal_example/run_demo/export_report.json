@@ -1,0 +1,13 @@
+{
+  "png": "render/figure.png",
+  "pdf": "figure.pdf",
+  "width_px": 2360,
+  "height_px": 1520,
+  "dpi": 300,
+  "color_mode": "RGB",
+  "color_space": "sRGB",
+  "font_file": "Microsoft YaHei (msyh.ttc)",
+  "cjk_safe": true,
+  "rendered_at": "2026-12-12T15:57:11+00:00",
+  "note": "本示例为纯文本提交包，PNG/PDF 二进制未随包附带；按 README 命令重跑 run_pipeline 即可重新生成。此处记录一次真实运行的导出参数。"
+}
