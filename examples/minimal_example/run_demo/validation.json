@@ -1,0 +1,62 @@
+{
+  "schema_version": "bio-pathway/validation-1.0",
+  "validated_at": "2026-12-12T15:57:11+08:00",
+  "checks": [
+    {
+      "check": "C1_structure",
+      "status": "pass",
+      "detail": "nodes=12 edges=11 legend=7 missing_layers=[]"
+    },
+    {
+      "check": "C2_node_provenance",
+      "status": "pass",
+      "detail": "全部节点 data-* 与 spec 一致"
+    },
+    {
+      "check": "C2_edge_provenance",
+      "status": "pass",
+      "detail": "全部边 data-* 与 spec 一致"
+    },
+    {
+      "check": "C3_edge_semantics",
+      "status": "pass",
+      "detail": "关系->端点样式全部匹配"
+    },
+    {
+      "check": "C4_legend_consistency",
+      "status": "pass",
+      "detail": "图例颜色/项与图面一致"
+    },
+    {
+      "check": "C5_nomenclature",
+      "status": "pass",
+      "detail": "基因斜体/蛋白正体、来源标注齐全"
+    },
+    {
+      "check": "C6_compartment",
+      "status": "pass",
+      "detail": "跨膜=1，区室布局一致"
+    },
+    {
+      "check": "C7_uncertainty",
+      "status": "pass",
+      "detail": "未知方向=0，待确认提示齐全"
+    },
+    {
+      "check": "C8_export",
+      "status": "pass",
+      "detail": "PNG/PDF存在且DPI=300"
+    },
+    {
+      "check": "C9_editable",
+      "status": "pass",
+      "detail": "原生矢量/文字可编辑，图元数一致"
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "overall": "pass"
+}
