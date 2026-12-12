@@ -146,6 +146,28 @@ def classify_relation(sentence: str, imap: Dict[str, Any]) -> Dict[str, Any]:
     抽象名词，也降权。宁可判 unknown 让 Agent 复核，也不把结合画成激活。
     """
     low = sentence.lower()
+    # 状语结构优先："通过/经/借助 + 手段动词 + 宾语 + 核心调控动词"里，真正表达调控
+    # 论断的是核心动词，而非手段动词。
+    # 例："PTEN 通过去磷酸化 PIP3 抑制 AKT 的活化" 主论断是"抑制 AKT"（inhibition），
+    # 不能被"去磷酸化"这个手段带成 phosphorylation——画错端点=错误论断。
+    # 保守策略：仅当核心调控动词(抑制/激活/...)出现在手段动词(去磷酸化/磷酸化/泛素化)
+    # 之后时才从核心动词处截取主干；否则保持整句。避免误伤"通过实验验证""蛋白经核转位"。
+    _CORE_WORDS = ("抑制", "阻断", "激活", "促进", "募集", "招募", "结合", "转位", "转运", "下调", "上调")
+    _MEANS_WORDS = ("去磷酸化", "磷酸化", "泛素化", "降解")
+    search_text = sentence
+    m_adv = re.search(r"通过|经由|借助|利用", sentence)
+    if m_adv:
+        after = sentence[m_adv.end():]
+        core_hits = [(after.find(w), w) for w in _CORE_WORDS if after.find(w) >= 0]
+        mean_hits = [(after.find(w), w) for w in _MEANS_WORDS if after.find(w) >= 0]
+        if core_hits:
+            core_pos = min(core_hits)
+            mean_pos = min(mean_hits) if mean_hits else (10 ** 6, "")
+            if core_pos[0] > mean_pos[0]:  # 核心动词在手段动词之后 => 主干论断
+                tail = after[core_pos[0]:]
+                if len(tail.strip()) >= 2:
+                    search_text = tail
+    low = search_text.lower()
     # 特异性高的语义优先于泛化的 activation/expression：
     # "RAF 磷酸化 MEK"同时含"激活"语境时应判 phosphorylation，
     # "抑制 AKT 的活化"应判 inhibition 而非被句尾"活化"带成 activation。
