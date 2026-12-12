@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="760" viewBox="0 0 1180 760">
+<title>示例：EGF–MAPK 信号通路（教学示意）</title>
+<desc>可编辑生物机制/通路图；每个图元带 data-* 溯源属性。来源SHA256=d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f</desc>
+<defs>
+<marker id="m_arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 z" fill="#2E6F9E"/></marker>
+<marker id="m_tbar" markerWidth="10" markerHeight="10" refX="2" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M1,0 L1,6" stroke="#C0392B" stroke-width="2.4"/></marker>
+<marker id="m_none" markerWidth="6" markerHeight="6" refX="3" refY="3"><circle cx="3" cy="3" r="0.6" fill="#6B7280"/></marker>
+</defs>
+<g id="layer_title">
+<text x="590.0" y="34" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="21" font-weight="bold" fill="#1A1A1A">示例：EGF–MAPK 信号通路（教学示意）</text>
+<text x="590.0" y="54" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">来源：examples/minimal_example/material.md  sha256:d19bf2de40dd</text>
+</g>
+<g id="layer_lanes">
+<rect x="24" y="70.0" width="1132" height="148.5" fill="#F7F9FB" stroke="#D5DCE3" stroke-width="0.8" rx="6" data-lane="extracellular"/>
+<text x="36" y="88.0" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">细胞外</text>
+<rect x="24" y="218.5" width="1132" height="148.5" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="0.8" rx="6" data-lane="membrane"/>
+<text x="36" y="236.5" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">细胞膜</text>
+<rect x="24" y="367.0" width="1132" height="148.5" fill="#F7F9FB" stroke="#D5DCE3" stroke-width="0.8" rx="6" data-lane="cytoplasm"/>
+<text x="36" y="385.0" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">细胞质</text>
+<rect x="24" y="515.5" width="1132" height="148.5" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="0.8" rx="6" data-lane="nucleus"/>
+<text x="36" y="533.5" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">细胞核</text>
+</g>
+<g id="layer_edges">
+<path id="edge_e001" data-edge-id="e001" data-source="EGF" data-target="EGFR" data-relation="binding" data-marker="none" data-direction="forward" data-confidence="high" data-feedback="False" data-color-key="binding" data-source-ref="S01" data-evidence="EGF 配体在细胞外结合跨膜受体 EGFR" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M82.2,173.2 L82.2,218.5 L128.3,218.5 L128.3,263.8 L174.5,263.8" fill="none" stroke="#6B7280" stroke-width="2.6" marker-end="url(#m_none)"/>
+<rect x="89.2" y="197.5" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e001"/>
+<text x="105.2" y="209.5" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#6B7280" text-anchor="middle" data-edge-label="e001">结合</text>
+<path id="edge_e002" data-edge-id="e002" data-source="EGFR" data-target="GRB2" data-relation="recruitment" data-marker="arrow" data-direction="forward" data-confidence="medium" data-feedback="False" data-color-key="recruitment" data-source-ref="S02" data-evidence="激活的 EGFR 通过接头蛋白 GRB2" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M174.5,321.8 L174.5,367.0 L220.6,367.0 L220.6,412.2 L266.8,412.2" fill="none" stroke="#D07A19" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#m_arrow)"/>
+<rect x="181.5" y="346.0" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e002"/>
+<text x="197.5" y="358.0" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#D07A19" text-anchor="middle" data-edge-label="e002">募集</text>
+<path id="edge_e003" data-edge-id="e003" data-source="GRB2" data-target="SOS" data-relation="recruitment" data-marker="arrow" data-direction="forward" data-confidence="medium" data-feedback="False" data-color-key="recruitment" data-source-ref="S02" data-evidence="GRB2 募集 SOS" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M307.0,441.2 L319.0,441.2" fill="none" stroke="#D07A19" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#m_arrow)"/>
+<rect x="297.0" y="474.2" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e003"/>
+<text x="313.0" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#D07A19" text-anchor="middle" data-edge-label="e003">募集</text>
+<path id="edge_e004" data-edge-id="e004" data-source="SOS" data-target="RAS" data-relation="activation" data-marker="arrow" data-direction="forward" data-confidence="high" data-feedback="False" data-color-key="activation" data-source-ref="S03" data-evidence="SOS 促进 RAS 由 GDP 结合状态转换为 GTP 结合状态" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M399.3,441.2 L411.3,441.2" fill="none" stroke="#2E6F9E" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<rect x="389.3" y="474.2" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e004"/>
+<text x="405.3" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#2E6F9E" text-anchor="middle" data-edge-label="e004">促进</text>
+<path id="edge_e005" data-edge-id="e005" data-source="RAS" data-target="RAF" data-relation="activation" data-marker="arrow" data-direction="forward" data-confidence="high" data-feedback="False" data-color-key="activation" data-source-ref="S04" data-evidence="GTP-RAS 激活 RAF 激酶" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M491.6,441.2 L503.7,441.2" fill="none" stroke="#2E6F9E" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<rect x="481.6" y="474.2" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e005"/>
+<text x="497.6" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#2E6F9E" text-anchor="middle" data-edge-label="e005">激活</text>
+<path id="edge_e006" data-edge-id="e006" data-source="RAF" data-target="MEK" data-relation="phosphorylation" data-marker="arrow" data-direction="forward" data-confidence="high" data-feedback="False" data-color-key="modification" data-source-ref="S04" data-evidence="RAF 磷酸化 MEK" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M584.0,441.2 L596.0,441.2" fill="none" stroke="#8E44AD" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<rect x="568.0" y="474.2" width="44" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e006"/>
+<text x="590.0" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#8E44AD" text-anchor="middle" data-edge-label="e006">磷酸化</text>
+<path id="edge_e007" data-edge-id="e007" data-source="MEK" data-target="ERK" data-relation="phosphorylation" data-marker="arrow" data-direction="forward" data-confidence="high" data-feedback="False" data-color-key="modification" data-source-ref="S05" data-evidence="MEK 磷酸化 ERK" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M676.3,441.2 L688.3,441.2" fill="none" stroke="#8E44AD" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<rect x="660.3" y="474.2" width="44" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e007"/>
+<text x="682.3" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#8E44AD" text-anchor="middle" data-edge-label="e007">磷酸化</text>
+<path id="edge_e008" data-edge-id="e008" data-source="ERK" data-target="ELK1" data-relation="translocation" data-marker="arrow" data-direction="forward" data-confidence="medium" data-feedback="False" data-color-key="translocation" data-source-ref="S06" data-evidence="磷酸化 ERK 转位进入细胞核，激活 ELK1" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M728.4,470.2 L728.4,515.5 L774.6,515.5 L774.6,560.8 L820.9,560.8" fill="none" stroke="#168A80" stroke-width="2.0" stroke-dasharray="6,4" marker-end="url(#m_arrow)"/>
+<rect x="735.5" y="494.5" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e008"/>
+<text x="751.5" y="506.5" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#168A80" text-anchor="middle" data-edge-label="e008">转位</text>
+<path id="edge_e009" data-edge-id="e009" data-source="ELK1" data-target="FOS" data-relation="expression" data-marker="arrow" data-direction="forward" data-confidence="medium" data-feedback="False" data-color-key="expression" data-source-ref="S06" data-evidence="ELK1 促进 FOS 基因的表达" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M861.0,589.8 L873.0,589.8" fill="none" stroke="#2E6F9E" stroke-width="2.0" marker-end="url(#m_arrow)"/>
+<rect x="851.0" y="622.8" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e009"/>
+<text x="867.0" y="634.8" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#2E6F9E" text-anchor="middle" data-edge-label="e009">表达</text>
+<path id="edge_e010" data-edge-id="e010" data-source="PTEN" data-target="AKT" data-relation="inhibition" data-marker="tbar" data-direction="forward" data-confidence="medium" data-feedback="True" data-color-key="inhibition" data-source-ref="S07" data-evidence="PTEN 通过去磷酸化 PIP3 抑制 AKT 的活化，形成负反馈" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M1005.4,470.2 L1039.4,492.2 L1131.9,390.2 L1097.9,412.2" fill="none" stroke="#C0392B" stroke-width="1.4" marker-end="url(#m_tbar)"/>
+<rect x="1023.4" y="429.2" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e010"/>
+<text x="1039.4" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#C0392B" text-anchor="middle" data-edge-label="e010">抑制</text>
+<path id="edge_e011" data-edge-id="e011" data-source="MEK" data-target="ERK" data-relation="inhibition" data-marker="tbar" data-direction="forward" data-confidence="medium" data-feedback="False" data-color-key="inhibition" data-source-ref="S08" data-evidence="MEK 抑制剂可阻断 MEK 对 ERK 的磷酸化" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f" d="M676.3,441.2 L688.3,441.2" fill="none" stroke="#C0392B" stroke-width="2.0" marker-end="url(#m_tbar)"/>
+<rect x="666.3" y="474.2" width="32" height="17" fill="#FFFFFF" fill-opacity="0.92" rx="3" data-edge-label-bg="e011"/>
+<text x="682.3" y="486.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="11" fill="#C0392B" text-anchor="middle" data-edge-label="e011">阻断</text>
+</g>
+<g id="layer_nodes">
+<ellipse cx="82.15" cy="144.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_EGF" data-entity-id="EGF" data-label="EGF" data-kind="protein" data-species="hsa" data-compartment="extracellular" data-transmembrane="False" data-source-ref="S01: EGF 配体在细胞外" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="82.15" y="144.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="EGF">hsa:EGF</text>
+<ellipse cx="174.45000000000002" cy="292.8" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_EGFR" data-entity-id="EGFR" data-label="EGFR" data-kind="protein" data-species="hsa" data-compartment="membrane" data-transmembrane="True" data-source-ref="S01: 结合跨膜受体 EGFR" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="174.45000000000002" y="292.8" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="EGFR">hsa:EGFR</text>
+<line x1="144.3" y1="323.8" x2="204.60000000000002" y2="323.8" stroke="#C6533F" stroke-width="2.2" stroke-dasharray="3,2" data-transmembrane-mark="EGFR"/>
+<ellipse cx="266.84999999999997" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_GRB2" data-entity-id="GRB2" data-label="GRB2" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S02: 接头蛋白 GRB2" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="266.84999999999997" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="GRB2">hsa:GRB2</text>
+<ellipse cx="359.15" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_SOS" data-entity-id="SOS" data-label="SOS" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S02: 募集 SOS" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="359.15" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="SOS">hsa:SOS</text>
+<ellipse cx="451.45" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_RAS" data-entity-id="RAS" data-label="RAS" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S03: RAS 由 GDP 结合状态转换为 GTP 结合状态" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="451.45" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="RAS">hsa:RAS</text>
+<ellipse cx="543.85" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_RAF" data-entity-id="RAF" data-label="RAF" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S04: 激活 RAF 激酶" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="543.85" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="RAF">hsa:RAF</text>
+<ellipse cx="636.15" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_MEK" data-entity-id="MEK" data-label="MEK" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S04: RAF 磷酸化 MEK" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="636.15" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="MEK">hsa:MEK</text>
+<ellipse cx="728.4499999999999" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_ERK" data-entity-id="ERK" data-label="ERK" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S05: MEK 磷酸化 ERK" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="728.4499999999999" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="ERK">hsa:ERK</text>
+<ellipse cx="820.85" cy="589.8" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_ELK1" data-entity-id="ELK1" data-label="ELK1" data-kind="protein" data-species="hsa" data-compartment="nucleus" data-transmembrane="False" data-source-ref="S06: 核内激活转录因子 ELK1" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="820.85" y="589.8" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="ELK1">hsa:ELK1</text>
+<ellipse cx="913.15" cy="589.8" rx="36.15" ry="25.0" fill="#EAF2FB" stroke="#2E6F9E" stroke-width="1.8" id="node_FOS" data-entity-id="FOS" data-label="FOS" data-kind="gene" data-species="hsa" data-compartment="nucleus" data-transmembrane="False" data-source-ref="S06: 促进 FOS 基因的表达" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="913.15" y="589.8" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" font-style="italic" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="FOS">hsa:FOS</text>
+<ellipse cx="1005.4499999999999" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_PTEN" data-entity-id="PTEN" data-label="PTEN" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S07: PTEN 通过去磷酸化 PIP3" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="1005.4499999999999" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="PTEN">hsa:PTEN</text>
+<ellipse cx="1097.8500000000001" cy="441.2" rx="36.15" ry="25.0" fill="#FDEDEA" stroke="#C6533F" stroke-width="1.8" id="node_AKT" data-entity-id="AKT" data-label="AKT" data-kind="protein" data-species="hsa" data-compartment="cytoplasm" data-transmembrane="False" data-source-ref="S07: 抑制 AKT 的活化" data-source-sha256="d19bf2de40dd42066d4dcd5422c4985184767519e69082959dab5fdbe24e7d1f"/>
+<text x="1097.8500000000001" y="441.2" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" fill="#1A1A1A" text-anchor="middle" dominant-baseline="central" data-node-label="AKT">hsa:AKT</text>
+</g>
+<g id="layer_legend">
+<text x="40" y="680" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="15" font-weight="bold" fill="#1A1A1A">图例</text>
+<line x1="40" y1="700" x2="66" y2="700" stroke="#6B7280" stroke-width="2.6" marker-end="url(#m_none)"/>
+<text x="72" y="704" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">结合</text>
+<line x1="300" y1="700" x2="326" y2="700" stroke="#D07A19" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<text x="332" y="704" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">募集</text>
+<line x1="560" y1="700" x2="586" y2="700" stroke="#2E6F9E" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<text x="592" y="704" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">激活/促进</text>
+<line x1="40" y1="722" x2="66" y2="722" stroke="#8E44AD" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<text x="72" y="726" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">修饰（磷酸化/泛素化）</text>
+<line x1="300" y1="722" x2="326" y2="722" stroke="#168A80" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<text x="332" y="726" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">转位</text>
+<line x1="560" y1="722" x2="586" y2="722" stroke="#2E6F9E" stroke-width="2.6" marker-end="url(#m_arrow)"/>
+<text x="592" y="726" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">表达调控</text>
+<line x1="40" y1="744" x2="66" y2="744" stroke="#C0392B" stroke-width="2.6" marker-end="url(#m_tbar)"/>
+<text x="72" y="748" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#1A1A1A">抑制</text>
+<text x="40" y="770" font-family="Microsoft YaHei, SimHei, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#6B7280">虚线/灰=关系或方向待确认（见 uncertainties）</text>
+</g>
+</svg>
