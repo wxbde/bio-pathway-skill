@@ -248,7 +248,7 @@ def _copy_artifacts(work_dir: Path, out_dir: Path) -> List[str]:
              "diagram_spec.json", "diagram_spec_edited.json", "figure.svg",
              "figure.pdf", "export_report.json", "validation.json", "evidence_map.json",
              "verification.json", "version_log.json", "run.log", "edit_report.json",
-             "revision_diff.json")
+             "revision_diff.json", "compare_report.json")
     copied = []
     for name in names:
         src = work_dir / name
@@ -387,12 +387,17 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         result["change_records"].append("curation_log.json（规则候选→LLM定稿逐条差异）")
     for name, desc in (
         ("evidence_map.json", "图元->实体/关系->材料证据映射（含来源哈希）"),
-        ("validation.json", "图例一致性/端点语义/命名规范/可编辑性真校验"),
+        ("validation.json", "图例/线宽/端点/字体/图结构自洽与命名规范真校验（19项）"),
         ("figure.svg", "可编辑矢量源（图元带 data-* 溯源属性）"),
         ("version_log.json", "脚本/配置哈希与步骤耗时"),
     ):
         if (out_dir / name).exists():
             result["change_records"].append(desc)
+    if (out_dir / "compare_report.json").exists():
+        result["change_records"].append("compare_report.json（naive基线 vs Skill 使用增益客观对照）")
+        cmp = read_json(out_dir / "compare_report.json", {}) or {}
+        result["quality_comparison"] = {"rows": len(cmp.get("rows", [])),
+                                        "improved": sum(1 for r in cmp.get("rows", []) if r.get("improved"))}
     if (out_dir / "edit_report.json").exists():
         ed = read_json(out_dir / "edit_report.json", {}) or {}
         result["edit_applied"] = ed.get("applied", 0)
