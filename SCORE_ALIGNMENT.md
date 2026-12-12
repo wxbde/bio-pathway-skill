@@ -30,7 +30,7 @@
 | 得分点 | 分值 | 负责脚本/规则 | 自检项 | 产物证明 |
 |---|---|---|---|---|
 | 新增能力 | 5 | 文字→图元边结构化映射、箭头语义判定、区室约束布局、图例数据编码校验、可编辑源生成、**候选→LLM 复核定稿通道** | 能力各有对应校验项 | `docs/innovation_evidence.md` + `validation.json` + `review_curate.py` |
-| 方法改进 | 5 | 同义名保守归一、实体消歧、分句关系判定、全局列布局、**改关系自动重算端点**、14 项真校验 | C3/C5/C6/C10/C11/C12/C13 | `references/`、`config/synonyms.json`、`review_curate._remap_relation_fields` |
+| 方法改进 | 5 | 同义名保守归一、实体消歧、分句关系判定+**手段状语主干判定**、全局列布局、**改关系自动重算端点/线宽(置信度)**、**19 项真校验** | C3/C5/C6/C10/C11-C18 | `references/`、`config/synonyms.json`、`extract_mechanism.classify_relation`、`review_curate._remap_relation_fields` |
 | 创新证据 | 5 | 逐项写清相对基础 Agent 的能力边界与价值 | 边界声明 + 实测反例 | `docs/innovation_evidence.md`（含"故意删 data_source→C10 fail"等反证） |
 
 ## 四、可靠体验（10 分）
@@ -39,7 +39,7 @@
 |---|---|---|---|---|
 | 调用与易用性 | 3 | `SKILL.md` frontmatter(name/description) 写清触发条件；调用流程与示例 | 按说明能否独立跑通最小样例 | `SKILL.md`、`docs/usage.md`、`examples/minimal_example/README.md` |
 | 运行稳定性 | 4 | `build_diagram.py` 确定性的全局列布局 | `stability_test.py` 4 拓扑×2 次，校验pass+可编辑+重复指纹一致 | `stability_report.json`（4/4 通过） |
-| 异常处理 | 3 | 六类均已落地：缺方向 C7、**同名基因/蛋白 C11**、**数据矛盾 C12**、字体 C8、导出失败 partial、**元素过多/重叠 C13** + `edit_diagram.py` 拒绝改科学事实 | 缺方向/歧义/矛盾/字体/导出失败/元素过多六类均有可执行检查，三项反例实测 fail | `validation.json` C7/C11/C12/C13、`result.json.uncertainty`、编辑拒绝实测 |
+| 异常处理 | 3 | 六类均已落地：缺方向 C7、**同名基因/蛋白 C11**、**数据矛盾 C12**、字体 C8/C17、导出失败 partial、**元素过多/重叠 C13** + 悬空边/重复ID C18 + `edit_diagram.py` 拒绝改科学事实 | 缺方向/歧义/矛盾/字体不可替换/导出失败/元素过多六类均有可执行检查，各项反例实测 fail | `validation.json` C7/C11/C12/C13/C17/C18、`result.json.uncertainty`、编辑拒绝实测 |
 
 ## 五、生态贡献（10 分）
 
