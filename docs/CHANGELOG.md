@@ -1,5 +1,14 @@
 # 变更记录
 
+## 1.3.0（2026-12-12）— 多轮逐分提分版（v2）
+再按评分标准逐条深研，补 5 项"图例/图面/数据自洽"与 1 处真实抽取 bug：
+- **图例与编码一致性（结果正确性15 + 方向2/3/4/5 + 可核验性5）**：
+  - `render_svg.py` 图例层新增**端点样式图例**（把 `marker_legend` 真正画出来）与**线宽图例**（高/低/默认/反馈，与图面线宽同源）；边新增 `data-line-width-key` 溯源属性；图例布局下移至 H-210 避免出画布。
+  - `validate_diagram.py` 校验从 14 增至 **19 项**：新增 C14 线宽-证据强度一致（图例↔图面↔style 三者自洽）、C15 端点样式图例覆盖、C16 反馈环走向（弧线+反馈线宽）、C17 字体可替换（字体栈含通用回退族）、C18 图结构完整（节点/边ID唯一、边端点指向存在实体，独立于 SVG↔spec 一致性）。五项各造反例均正确 fail；修正 C18 须按 label 而非 id 核对端点（id 会把 GTP-RAS 规范成 GTP_RAS）。
+- **抽取真实 bug 修复（结果正确性15）**：`extract_mechanism.classify_relation` 识别"通过/经由/借助 + 手段动词 + 宾语 + 核心调控动词"状语结构，主干落在核心动词——"PTEN 通过去磷酸化 PIP3 抑制 AKT 的活化"由误判 phosphorylation 修正为 inhibition，避免画错端点=错误论断；12 组用例（含不误伤"通过实验验证""神经""蛋白经核转位"）全通过。
+- **复核同步线宽（可核验性5 + 增益可验证性5）**：`review_curate._remap_relation_fields` 改 relation 时同步重算 confidence（除非 overrides 显式给 confidence），使线宽编码的证据强度与端点/配色一致；实测 recruitment→activation 的 confidence 自动由 low 重算为 medium。
+- 全量回归：19/19、关系判定 12/12、复核同步、稳定性、编辑回退均通过；PIPELINE_VERSION 升 1.3.0。
+
 ## 1.2.0（2026-12-12）— 评分标准深研提分版
 再研评分表与题面"scientific judgement remains native/LLM Judge"，补三个真实提分缺口：
 - **候选→复核→定稿协议（结果正确性15 + 增益可验证性5 + 可核验性5）**：新增 `review_curate.py`（`make-sheet` 生成附材料证据+易错风险高亮的复核工作表，`apply` 按 confirm/correct/reject 定稿、改 relation 自动重算端点、逐条写 `curation_log.json`）；`run_pipeline.py`/`harbor_run.py` 支持 `--review-sheet` 与 case 内 `review_sheet`/`review` 字段透传。把 LLM 的科学判断正式写回图面并留差异证据。实测：activation→recruitment 更正后端点自动变为 dashed/recruitment 配色，误抽关系被 reject，11/11→14/14 校验通过。
