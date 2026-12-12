@@ -41,6 +41,7 @@ description: 依据生物机制材料生成可编辑、可溯源、图例自洽�
 - **证据强度**：每条边有 `confidence`（high/medium/low）与 `source_ref`；弱证据在 uncertainties 说明。
 - **小心定语陷阱**："激活的 EGFR 募集 SOS"里"激活的"是修饰语，主关系是 recruitment（募集），不是 activation。规则抽取会尽量规避，但**你必须复核**。
 - **小心否定句**："抑制 AKT 的活化"主关系是 inhibition，不能被句尾"活化"带成 activation。
+- **小心手段状语**："PTEN 通过去磷酸化 PIP3 抑制 AKT 的活化"里"去磷酸化 PIP3"是手段，主论断是"抑制 AKT"（inhibition），不能画成 phosphorylation。抽取器会识别"通过/经/借助 + 手段动词 + 宾语 + 核心调控动词"并把主干落在核心动词上，你仍须复核端点。
 - **药物/外源干预**：如"MEK 抑制剂阻断 MEK→ERK"，按 inhibition 画，但在 evidence/uncertainties 注明这是药物干预而非内源调控。
 
 ### 3. 通路方向与拓扑布局
@@ -90,7 +91,8 @@ python scripts/review_curate.py make-sheet --mechanism candidate.json --out revi
 #    带 risk_flags 的条目（关系未定、方向未定、binding 却含"促进"、activation 却含"磷酸化"、
 #    旧名归一、同名基因/蛋白等）必须重点核对。
 
-# 4) 应用定稿：改 relation 会自动重算端点 marker/线型/配色；差异逐条写入 curation_log.json
+# 4) 应用定稿：改 relation 会自动重算端点 marker/线型/配色/线宽(置信度按新关系默认值，
+#    除非 overrides 显式给了 confidence)；差异逐条写入 curation_log.json
 python scripts/run_pipeline.py --mechanism candidate.json --review-sheet review_sheet.json \
   --out-dir /app/output --case-id <id>
 ```
@@ -135,7 +137,7 @@ python scripts/harbor_run.py --case-json /input/case.json --out-dir /app/output
 ## 自测与校验
 
 `examples/minimal_example/` 有完整可跑样例（材料 + 机制 + 编辑指令 + 运行产物 + 自测记录）。
-校验 14 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性、数据编码一致（图例-图面-数据同源且数值有来源）、**同名基因/蛋白歧义（C11）、数值与来源矛盾（C12）、图面重叠/元素过多（C13）**。任一项 fail 则 overall=fail，产物标 partial。后三项把题面"异常处理"中的名称歧义、数据矛盾、元素过多从文字声明升级为可执行真检查。
+校验 19 项：结构完整、节点溯源、边溯源、端点语义、图例一致、命名规范（基因斜体）、区室/跨膜、方向/不确定性、导出件、可编辑性、数据编码一致（图例-图面-数据同源且数值有来源）、同名基因/蛋白歧义（C11）、数值与来源矛盾（C12）、图面重叠/元素过多（C13），以及 **C14 线宽-证据强度一致（图例↔图面↔配置，线宽按置信度/反馈编码）、C15 端点样式图例覆盖（图面marker均有图例说明）、C16 反馈环走向（feedback边须弧线+反馈线宽）、C17 字体可替换（font-family字体栈含通用回退族）、C18 图结构完整（节点/边ID唯一、边端点均指向存在实体，独立于SVG↔spec一致性）**。任一项 fail 则 overall=fail，产物标 partial。C11-C13 把题面"异常处理"的名称歧义/数据矛盾/元素过多升级为真检查；C14-C18 把方向2端点语义、方向3反馈走向、方向4线宽编码、方向5字体可替换和"每条边可回溯"从文字声明升级为可执行真检查，各造反例实测能抓错。
 
 **同义名/旧名归一**：`config/synonyms.json` 提供权威别名表（ERBB1/HER1→EGFR、FRAP1→MTOR、TP53 基因 vs p53 蛋白等）。抽取时保守归一（旧名存入 `synonyms`、保留 `alias_kind_hint`），复核工作表会高亮提示确认基因/蛋白书写；绝不把同名基因与蛋白合并成节点（C11 会拦截）。
 
